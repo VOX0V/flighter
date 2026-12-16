@@ -1,0 +1,122 @@
+# Flightboard default configuration.
+#
+# This file is baked into the image and is the reference for every option.
+# Do not edit it in place: create config/config.yml (path can be changed with
+# the CONFIG_FILE environment variable) and override only what you need.
+# Your file is deep-merged over these defaults. Lists (clocks,
+# parser.strip_patterns) are replaced as a whole, not merged.
+# The configuration is validated at startup; the app exits with a list of
+# errors if something is wrong.
+#
+# Secrets are NOT configured here. ICAL_URL, WEATHER_API_KEY and WEATHER_CITY
+# are environment variables (see .env.example).
+
+server:
+  # integer, default 80. HTTP port the app listens on inside the container.
+  port: 80
+  # string (IANA time zone), default America/Montreal.
+  # Time zone used to decide what "today" is for the flight schedule.
+  timezone: America/Montreal
+
+# How calendar event descriptions are parsed.
+# Every regular expression uses JavaScript syntax. Single-quote them in YAML so
+# backslashes do not need escaping.
+parser:
+  # string, default "im". Flags applied to every pattern below. Allowed: i, m, s, u.
+  # (The global flag is always added internally.)
+  regex_flags: "im"
+
+  # string (Luxon format), default HHmm. Format of the dep / arr / time captures.
+  time_format: "HHmm"
+
+  # mapping of string -> string, default {airline: AC}.
+  # Constant fields added to every flight segment. They are usable in templates
+  # and appear in the raw table. Add your own, e.g. "operator: Jazz".
+  constants:
+    airline: "AC"
+
+  # list of regular expressions, default: app signature line and phone numbers.
+  # Everything they match is removed from the description before parsing.
+  strip_patterns:
+    - '\n*Created by the Flight Crew View App\.[^\n]*$'
+    - '^\(\d{3}\)\d{3}-\d{4}$'
+
+  # regular expression. Finds the report time.
+  # Required named group: time.
+  report_pattern: '^Report:\s*(?<time>\d{4})L$'
+
+  # regular expression. Matches one flight segment line, for example
+  # "TU21 7990 YUL-YDF 1300-1635".
+  # Required named groups: origin, destination, dep, arr.
+  # Every OTHER named group (?<name>...) becomes a field of the segment: it shows
+  # up in /table.html, in /api/flights-data and can be used as {name} in
+  # display.templates.segment. To add a field, add a named group here.
+  segment_pattern: '^(?<prefix>\S+)\s+(?<number>\d{3,4})\s+(?<origin>[A-Z]{3})-(?<destination>[A-Z]{3})\s+(?<dep>\d{4})-(?<arr>\d{4})$'
+
+display:
+  # string (BCP 47 tag), default en-CA. Locale of dates shown on the page.
+  locale: "en-CA"
+
+  # string (Luxon format), default "cccc d MMMM". Date format used in titles.next.
+  next_date_format: "cccc d MMMM"
+
+  # string (Luxon format), default "cccc d MMMM yyyy". Date format of the "day"
+  # field in /api/flights-data.
+  table_date_format: "cccc d MMMM yyyy"
+
+  # string, default: dashed line. Separator between several pairings in a block.
+  block_separator: "\n\n-----------------------\n\n"
+
+  # Section titles. Strings.
+  titles:
+    # default "✈️ TODAY'S FLIGHT SCHEDULE". Shown when there are flights today.
+    today: "✈️ TODAY'S FLIGHT SCHEDULE"
+    # default "✈️ NEXT FLIGHT (ON {date})". Shown when the next flights are later.
+    # Placeholder: {date}.
+    next: "✈️ NEXT FLIGHT (ON {date})"
+    # default "✈️ FLIGHT SCHEDULE". Shown when nothing is found or on setup problems.
+    none: "✈️ FLIGHT SCHEDULE"
+
+  # Text templates. Placeholders use {name}.
+  templates:
+    # default below. One line per flight segment.
+    # Placeholders: every named group of parser.segment_pattern, every key of
+    # parser.constants, plus origin_city, origin_icao, destination_city,
+    # destination_icao and duration.
+    segment: "{airline}{number} {origin_city} - {destination_city}, {dep}-{arr}, duration {duration}"
+    # default "Wait: {wait}". Line between two segments. Placeholder: {wait}.
+    wait: "Wait: {wait}"
+    # default "Layover: {layover}". Placeholder: {layover}.
+    layover: "Layover: {layover}"
+    # default below. Live countdown. Placeholders: {h}, {m}, {s}, {time}.
+    report_upcoming: "Next report in {h}h{m}m{s}s @ {time}L"
+    # default "Report was at {time}L". Placeholder: {time}.
+    report_past: "Report was at {time}L"
+
+# list of {label, timezone, highlight}. At least one entry.
+# label: string. timezone: IANA zone. highlight: boolean, default false.
+clocks:
+  - label: "MONTREAL"
+    timezone: "America/Montreal"
+    highlight: true
+  - label: "UTC / ZULU"
+    timezone: "UTC"
+  - label: "PARIS"
+    timezone: "Europe/Paris"
+
+refresh:
+  # number (seconds), default 600. Weather refresh period in the browser.
+  weather_seconds: 600
+  # number (seconds), default 900. Calendar refresh period in the browser.
+  flights_seconds: 900
+
+weather:
+  # string, default en. OpenWeatherMap language code for the description.
+  language: "en"
+
+debug:
+  # boolean, default false. Enables /api/raw and /raw.html, which show exactly
+  # what the app receives from the calendar and what the parser extracts from
+  # each event. It exposes your full schedule: enable it only while tuning the
+  # parser, and only behind your authentication layer.
+  raw_endpoint: false

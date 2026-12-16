@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flightboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <!-- Date and weather section -->
+        <div class="header-row">
+            <div id="current-date" class="date-box">Loading date...</div>
+            <div id="weather" class="weather-box">Weather...</div>
+        </div>
+
+        <!-- Clocks section (built from the configuration) -->
+        <div id="clocks-grid" class="clocks-grid"></div>
+
+        <!-- Flight tracking section (dynamic title) -->
+        <div class="flight-section">
+            <h3>✈️ FLIGHT SCHEDULE</h3>
+            <pre id="flight-data">Loading your calendar...</pre>
+        </div>
+    </div>
+
+    <script src="settings.js"></script>
+    <script src="clock.js"></script>
+    <script src="flights.js"></script>
+</body>
+</html>
