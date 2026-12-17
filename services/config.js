@@ -8,7 +8,7 @@ const { placeholders } = require('./template');
 
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_FILE = path.join(ROOT, 'config.default.yml');
-const USER_FILE = process.env.CONFIG_FILE || path.join(ROOT, 'config', 'config.yml');
+const USER_FILE = process.env.CONFIG_FILE || path.join(ROOT, 'data', 'config.yml');
 
 const SCHEMA = {
     server: ['port', 'timezone'],

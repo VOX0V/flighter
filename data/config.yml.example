@@ -1,0 +1,18 @@
+# Example override file. Copy to data/config.yml (mounted at /data/config.yml
+# in Docker) and keep only the options you want to change.
+# Every option, its type and default is documented in config.default.yml.
+
+# parser:
+#   constants:
+#     airline: "AC"
+#   segment_pattern: '^(?<prefix>\S+)\s+(?<number>\d{3,4})\s+(?<origin>[A-Z]{3})-(?<destination>[A-Z]{3})\s+(?<dep>\d{4})-(?<arr>\d{4})$'
+#
+# clocks:
+#   - label: "HOME"
+#     timezone: "America/Montreal"
+#     highlight: true
+#   - label: "UTC"
+#     timezone: "UTC"
+#
+# debug:
+#   raw_endpoint: true   # enables /raw.html while tuning the parser

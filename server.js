@@ -2,13 +2,14 @@
 
 const path = require('path');
 const express = require('express');
+const { version } = require('./package.json');
 
 let config;
 let userConfigLoaded;
 try {
     ({ config, userConfigLoaded } = require('./services/config'));
 } catch (error) {
-    console.error(`Flightboard configuration error:\n${error.message}`);
+    console.error(`Flighter configuration error:\n${error.message}`);
     process.exit(1);
 }
 
@@ -26,5 +27,5 @@ app.use('/api', flightsRoutes);
 app.use('/api', settingsRoutes);
 
 app.listen(config.server.port, () => {
-    console.log(`Flightboard server listening on port ${config.server.port} (user configuration ${userConfigLoaded ? 'loaded' : 'not found, using defaults'})`);
+    console.log(`Flighter v${version} listening on port ${config.server.port} (user configuration ${userConfigLoaded ? 'loaded' : 'not found, using defaults'})`);
 });

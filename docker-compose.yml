@@ -1,0 +1,14 @@
+services:
+  flighter:
+    image: ghcr.io/vox0v/flighter:${FLIGHTER_VERSION:-latest}
+    container_name: flighter
+    restart: unless-stopped
+    env_file: .env
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "${HOST_PORT:-8080}:80"
+    volumes:
+      # Folder holding config.yml (optional overrides, see data/config.yml.example).
+      # Mounted read-only: the app only reads it.
+      - ./data:/data:ro

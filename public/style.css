@@ -106,3 +106,12 @@ body {
     white-space: pre-wrap;
     overflow-y: auto;
 }
+
+/* Version label (bottom right) */
+.app-version {
+    position: fixed;
+    right: 12px;
+    bottom: 6px;
+    font-size: 0.8rem;
+    color: #444;
+}

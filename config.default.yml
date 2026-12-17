@@ -1,7 +1,7 @@
-# Flightboard default configuration.
+# Flighter default configuration.
 #
 # This file is baked into the image and is the reference for every option.
-# Do not edit it in place: create config/config.yml (path can be changed with
+# Do not edit it in place: create data/config.yml (in Docker: /data/config.yml; path can be changed with
 # the CONFIG_FILE environment variable) and override only what you need.
 # Your file is deep-merged over these defaults. Lists (clocks,
 # parser.strip_patterns) are replaced as a whole, not merged.
