@@ -35,9 +35,9 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Single version source: "version" in package.json.
+      # Single version source: "version" in flighter/package.json.
       - id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(node -p "require('./flighter/package.json').version")" >> "$GITHUB_OUTPUT"
 
       - id: meta
         uses: docker/metadata-action@v6
@@ -50,7 +50,7 @@ jobs:
 
       - uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ./flighter
           push: true
           platforms: linux/amd64
           tags: ${{ steps.meta.outputs.tags }}

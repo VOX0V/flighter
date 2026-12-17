@@ -2,7 +2,7 @@
 
 const { DateTime } = require('luxon');
 const { config } = require('./config');
-const { isCalendarConfigured, getEvents } = require('./ical');
+const calendar = require('./calendar');
 const { parseDescription, enrichSegment, toMinutes, durationBetween } = require('./parser');
 const { render } = require('./template');
 
@@ -43,15 +43,23 @@ function buildFlightBlock(description, flightDate) {
 }
 
 /**
- * Fetches the calendar and returns the relevant flight schedule:
+ * Reads the synced calendar and returns the relevant flight schedule:
  * today's flights if any, otherwise those of the next flight day found.
  */
 async function getFlightSchedule() {
-    if (!isCalendarConfigured()) {
-        return { title: titles.none, flights: 'Calendar URL not configured (ICAL_URL environment variable).' };
+    const snapshot = calendar.getSnapshot();
+
+    if (snapshot.configured === 0) {
+        return { title: titles.none, flights: 'No calendar source configured. Set ICAL_URL or configure calendar.sources (see /sources.html).' };
+    }
+    if (!snapshot.synced) {
+        return {
+            title: titles.none,
+            flights: snapshot.syncing ? 'Calendar sync in progress...' : 'Calendar not available. Check /sources.html for details.',
+        };
     }
 
-    const events = await getEvents();
+    const events = snapshot.events;
     const startOfToday = DateTime.now().setZone(config.server.timezone).startOf('day');
 
     const todayEvents = [];

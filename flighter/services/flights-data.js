@@ -2,20 +2,16 @@
 
 const { DateTime } = require('luxon');
 const { config } = require('./config');
-const { isCalendarConfigured, getEvents } = require('./ical');
+const calendar = require('./calendar');
 const { parseDescription, enrichSegment } = require('./parser');
 
 /**
- * Fetches the whole calendar and returns a flat array, one row per flight
+ * Reads the synced calendar events and returns a flat array, one row per flight
  * segment, sorted by date and departure. Each row holds the event data
  * (date, day, pairing) plus every field extracted by the parser.
  */
 async function getFlightTable() {
-    if (!isCalendarConfigured()) {
-        return [];
-    }
-
-    const events = await getEvents();
+    const events = calendar.getSnapshot().events;
     const rows = [];
 
     for (const event of events) {
@@ -26,6 +22,7 @@ async function getFlightTable() {
             rows.push({
                 date: date.toISODate(),
                 day: date.setLocale(config.display.locale).toFormat(config.display.table_date_format),
+                source: event.source,
                 pairing: event.summary || '',
                 ...enrichSegment(segment),
             });

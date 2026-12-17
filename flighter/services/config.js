@@ -14,6 +14,7 @@ const SCHEMA = {
     server: ['port', 'timezone'],
     parser: ['regex_flags', 'time_format', 'constants', 'strip_patterns', 'report_pattern', 'segment_pattern'],
     display: ['locale', 'next_date_format', 'table_date_format', 'block_separator', 'titles', 'templates'],
+    calendar: ['refresh_minutes', 'days_back', 'days_ahead', 'sources'],
     clocks: null,
     refresh: ['weather_seconds', 'flights_seconds'],
     weather: ['language'],
@@ -21,6 +22,13 @@ const SCHEMA = {
 };
 const TITLE_KEYS = ['today', 'next', 'none'];
 const TEMPLATE_KEYS = ['segment', 'wait', 'layover', 'report_upcoming', 'report_past'];
+
+const SOURCE_KEYS = {
+    ics: ['name', 'type', 'url_env'],
+    caldav: ['name', 'type', 'url', 'username_env', 'password_env', 'calendar_names'],
+    google: ['name', 'type', 'client_id_env', 'client_secret_env', 'calendar_ids'],
+};
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
 const SEGMENT_REQUIRED_GROUPS = ['origin', 'destination', 'dep', 'arr'];
 const REPORT_REQUIRED_GROUPS = ['time'];
@@ -119,7 +127,19 @@ function validate(cfg) {
         if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) fail(key, 'must be a number greater than 0');
     };
 
+    const wholeNumber = (key, value, minimum) => {
+        if (!Number.isInteger(value) || value < minimum) fail(key, `must be an integer greater than or equal to ${minimum}`);
+    };
+    const stringList = (key, value) => {
+        if (!Array.isArray(value) || value.some((item) => typeof item !== 'string' || item === '')) {
+            fail(key, 'must be a list of non-empty strings');
+            return [];
+        }
+        return value;
+    };
+
     const compiled = { strip: [], report: null, segment: null };
+    let sources = [];
     let segmentFields = new Set(SEGMENT_COMPUTED_FIELDS);
 
     // server
@@ -203,6 +223,67 @@ function validate(cfg) {
         }[name]));
     }
 
+    // calendar
+    if (mapping('calendar', cfg.calendar, SCHEMA.calendar)) {
+        const c = cfg.calendar;
+        positiveNumber('calendar.refresh_minutes', c.refresh_minutes);
+        wholeNumber('calendar.days_back', c.days_back, 0);
+        wholeNumber('calendar.days_ahead', c.days_ahead, 1);
+
+        if (!Array.isArray(c.sources) || c.sources.length === 0) {
+            fail('calendar.sources', 'must be a non-empty list');
+        } else {
+            const names = new Set();
+            c.sources.forEach((source, i) => {
+                const key = `calendar.sources[${i}]`;
+                if (!isPlainObject(source)) {
+                    fail(key, 'must be a mapping');
+                    return;
+                }
+                const allowed = Object.hasOwn(SOURCE_KEYS, source.type) ? SOURCE_KEYS[source.type] : undefined;
+                if (!allowed) {
+                    fail(`${key}.type`, `must be one of: ${Object.keys(SOURCE_KEYS).join(', ')}`);
+                    return;
+                }
+                mapping(key, source, allowed);
+
+                if (typeof source.name !== 'string' || !/^[\w-]+$/.test(source.name)) {
+                    fail(`${key}.name`, 'must be a string of letters, digits, "_" or "-"');
+                } else if (names.has(source.name)) {
+                    fail(`${key}.name`, `duplicate source name "${source.name}"`);
+                } else {
+                    names.add(source.name);
+                }
+
+                const envName = (field, fallback) => {
+                    const value = source[field] === undefined ? fallback : source[field];
+                    if (typeof value !== 'string' || !ENV_NAME.test(value)) {
+                        fail(`${key}.${field}`, 'must be an environment variable name');
+                    }
+                    return value;
+                };
+
+                const normalized = { name: source.name, type: source.type };
+                if (source.type === 'ics') {
+                    normalized.url_env = envName('url_env');
+                } else if (source.type === 'caldav') {
+                    if (typeof source.url !== 'string' || !/^https:\/\/\S+$/.test(source.url)) {
+                        fail(`${key}.url`, 'must be an https:// URL');
+                    }
+                    normalized.url = source.url;
+                    normalized.username_env = envName('username_env');
+                    normalized.password_env = envName('password_env');
+                    normalized.calendar_names = source.calendar_names === undefined ? [] : stringList(`${key}.calendar_names`, source.calendar_names);
+                } else {
+                    normalized.client_id_env = envName('client_id_env', 'GOOGLE_CLIENT_ID');
+                    normalized.client_secret_env = envName('client_secret_env', 'GOOGLE_CLIENT_SECRET');
+                    normalized.calendar_ids = source.calendar_ids === undefined ? ['primary'] : stringList(`${key}.calendar_ids`, source.calendar_ids);
+                }
+                sources.push(normalized);
+            });
+        }
+    }
+
     // clocks
     if (!Array.isArray(cfg.clocks) || cfg.clocks.length === 0) {
         fail('clocks', 'must be a non-empty list');
@@ -236,14 +317,16 @@ function validate(cfg) {
         throw new Error(`Invalid configuration (user file: ${USER_FILE}):\n${errors.map((e) => `  - ${e}`).join('\n')}`);
     }
 
-    return compiled;
+    return { compiled, sources };
 }
 
 const merged = deepMerge(readYaml(DEFAULT_FILE, true), readYaml(USER_FILE, false));
-const regex = validate(merged);
+const { compiled: regex, sources } = validate(merged);
+merged.calendar.sources = sources; // normalized, with defaults applied
 
 module.exports = {
     config: Object.freeze(merged),
     regex,
     userConfigLoaded: fs.existsSync(USER_FILE),
+    userConfigFile: USER_FILE,
 };

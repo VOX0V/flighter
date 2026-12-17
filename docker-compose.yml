@@ -9,6 +9,6 @@ services:
     ports:
       - "${HOST_PORT:-8080}:80"
     volumes:
-      # Folder holding config.yml (optional overrides, see data/config.yml.example).
-      # Mounted read-only: the app only reads it.
-      - ./data:/data:ro
+      # config.yml (optional overrides) and tokens.json (Google OAuth tokens).
+      # Must be writable by uid 1000, the user the container runs as.
+      - ./data:/data

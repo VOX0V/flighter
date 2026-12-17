@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flighter — Calendar sources</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 30px;
+        }
+        h1 {
+            font-weight: 300;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid #222;
+            padding: 8px 14px;
+            text-align: left;
+        }
+        th {
+            background: #111;
+            color: #ffaa00;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+        }
+        tr:nth-child(even) {
+            background: #0a0a0a;
+        }
+        .ok { color: #00ff66; }
+        .error, .needs_auth, .not_configured { color: #ff4757; }
+        .pending { color: #ffaa00; }
+        #message {
+            margin-bottom: 15px;
+            min-height: 1.2em;
+        }
+        a.button, button {
+            background: #111;
+            color: #ffaa00;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        #toolbar {
+            margin-bottom: 15px;
+        }
+        .detail {
+            color: #888;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>📅 Calendar sources</h1>
+    <div id="message"></div>
+    <div id="toolbar"><button id="refresh">Sync now</button></div>
+    <table>
+        <thead>
+            <tr><th>Source</th><th>Type</th><th>Status</th><th>Last sync</th><th>Events</th><th>Details</th><th></th></tr>
+        </thead>
+        <tbody id="rows"></tbody>
+    </table>
+
+    <script>
+        // Only text is inserted into the page (never HTML), and only fixed messages are shown for URL parameters.
+        const params = new URLSearchParams(location.search);
+        const message = document.getElementById('message');
+        if (params.get('connected')) {
+            message.textContent = `Connected: ${params.get('connected')}`;
+            message.className = 'ok';
+        } else if (params.get('error') === 'oauth') {
+            message.textContent = 'Google authorization failed. See the server logs for details.';
+            message.className = 'error';
+        }
+
+        function cell(row, content) {
+            const td = document.createElement('td');
+            if (content instanceof Node) td.appendChild(content);
+            else td.textContent = content;
+            row.appendChild(td);
+            return td;
+        }
+
+        function load() {
+            fetch('/api/sources')
+                .then(response => response.json())
+                .then(sources => {
+                    const body = document.getElementById('rows');
+                    body.replaceChildren();
+
+                    sources.forEach(source => {
+                        const tr = document.createElement('tr');
+                        cell(tr, source.name);
+                        cell(tr, source.type);
+
+                        const status = cell(tr, source.status.replace('_', ' '));
+                        status.className = source.status;
+
+                        cell(tr, source.last_sync ? new Date(source.last_sync).toLocaleString() : '—');
+                        cell(tr, String(source.events));
+
+                        const detail = cell(tr, source.error || '');
+                        detail.className = 'detail';
+
+                        const action = document.createElement('td');
+                        if (source.connect_path) {
+                            const link = document.createElement('a');
+                            link.className = 'button';
+                            link.href = source.connect_path;
+                            link.textContent = source.status === 'needs_auth' ? 'Connect' : 'Reconnect';
+                            action.appendChild(link);
+                        }
+                        tr.appendChild(action);
+
+                        body.appendChild(tr);
+                    });
+                })
+                .catch(() => {
+                    message.textContent = 'Unable to reach the server.';
+                    message.className = 'error';
+                });
+        }
+
+        document.getElementById('refresh').addEventListener('click', () => {
+            fetch('/api/sources/refresh', { method: 'POST', headers: { 'X-Requested-With': 'flighter' } })
+                .then(() => setTimeout(load, 3000));
+        });
+
+        load();
+        setInterval(load, 10000);
+    </script>
+</body>
+</html>

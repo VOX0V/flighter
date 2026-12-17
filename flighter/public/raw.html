@@ -76,29 +76,24 @@
                     return;
                 }
                 if (!data.configured) {
-                    status.textContent = 'Calendar URL not configured (ICAL_URL environment variable).';
+                    status.textContent = 'No calendar source configured.';
                     return;
                 }
 
-                status.textContent = `${data.count} calendar entries received.`;
+                status.textContent = `${data.count} event(s) in the synced calendar cache.`;
                 const container = document.getElementById('entries');
 
                 data.entries.forEach(entry => {
-                    const raw = entry.raw || {};
                     const details = document.createElement('details');
                     details.className = 'entry';
 
                     const summary = document.createElement('summary');
-                    summary.textContent = [entry.type, raw.summary, raw.start].filter(Boolean).join(' — ');
+                    summary.textContent = [entry.source, entry.summary, entry.start].filter(Boolean).join(' — ');
                     details.appendChild(summary);
 
-                    if (typeof raw.description === 'string') {
-                        addSection(details, 'Description (as received)', raw.description);
-                    }
-                    if (entry.parsed) {
-                        addSection(details, 'Parsed by the app', JSON.stringify(entry.parsed, null, 2));
-                    }
-                    addSection(details, 'All raw fields', JSON.stringify(raw, null, 2));
+                    addSection(details, 'Description (as received)', entry.description);
+                    addSection(details, 'Parsed by the app', JSON.stringify(entry.parsed, null, 2));
+                    addSection(details, 'All raw fields', JSON.stringify(entry.raw, null, 2));
 
                     container.appendChild(details);
                 });

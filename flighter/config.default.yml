@@ -93,6 +93,48 @@ display:
     # default "Report was at {time}L". Placeholder: {time}.
     report_past: "Report was at {time}L"
 
+# Calendar sources. Events from all sources are merged.
+# Every source is synced in the background and cached in memory; the dashboard
+# reads the cache. A failing source keeps its last good data and is reported
+# on /sources.html. Secrets never go in this file: each source names the
+# environment variables that hold them.
+calendar:
+  # number (minutes), default 15. Period of the automatic sync.
+  refresh_minutes: 15
+  # integer, default 7. Days in the past to load (caldav and google sources).
+  days_back: 7
+  # integer, default 120. Days in the future to load (caldav and google sources).
+  days_ahead: 120
+
+  # list of sources, default: a single "ics" source reading ICAL_URL.
+  # Setting this list in your config.yml replaces it. Each source has a unique
+  # "name" (letters, digits, "_" and "-") and a "type":
+  #
+  #   - name: crew
+  #     type: ics                     # a calendar link (webcal:// or https://)
+  #     url_env: ICAL_URL             # environment variable holding the link
+  #
+  #   - name: icloud
+  #     type: caldav                  # iCloud, Nextcloud, Radicale, any CalDAV server
+  #     url: https://caldav.icloud.com   # https:// only
+  #     username_env: CALDAV_USERNAME    # Apple ID (iCloud)
+  #     password_env: CALDAV_PASSWORD    # app-specific password (iCloud)
+  #     calendar_names: []            # optional, list of calendar display names
+  #
+  #   - name: google
+  #     type: google                  # Google Calendar, OAuth (connect on /sources.html)
+  #     client_id_env: GOOGLE_CLIENT_ID          # default GOOGLE_CLIENT_ID
+  #     client_secret_env: GOOGLE_CLIENT_SECRET  # default GOOGLE_CLIENT_SECRET
+  #     calendar_ids: [primary]       # default [primary]
+  #
+  # Google sources also need the PUBLIC_URL environment variable (the public
+  # https address of this app). The OAuth tokens are stored in tokens.json,
+  # next to config.yml.
+  sources:
+    - name: default
+      type: ics
+      url_env: ICAL_URL
+
 # list of {label, timezone, highlight}. At least one entry.
 # label: string. timezone: IANA zone. highlight: boolean, default false.
 clocks:
