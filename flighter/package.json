@@ -1,7 +1,11 @@
 {
   "name": "flighter",
-  "version": "1.1.0",
+  "version": "1.3.0",
   "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:editor": "esbuild editor/editor.js --bundle --minify --legal-comments=none --format=iife --global-name=FlighterEditor --target=es2020 --outfile=admin/public/vendor/editor.js"
+  },
   "dependencies": {
     "airport-data": "^1.0.1",
     "express": "^4.19.2",
@@ -9,5 +13,15 @@
     "node-ical": "^0.18.0",
     "tsdav": "^2.5.2",
     "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-yaml": "6.1.4",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/theme-one-dark": "6.1.3",
+    "@codemirror/view": "6.44.3",
+    "codemirror": "6.0.2",
+    "esbuild": "0.28.2"
   }
 }

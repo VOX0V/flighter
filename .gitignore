@@ -1,4 +1,5 @@
 node_modules/
+flighter/admin/public/vendor/
 .env
 data/*
 !data/config.yml.example

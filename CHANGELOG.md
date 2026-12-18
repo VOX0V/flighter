@@ -3,6 +3,36 @@
 All notable changes to this project are documented here. The version is
 defined once, in `flighter/package.json`.
 
+## [1.3.0]
+
+### Added
+- YAML configuration editor in the admin interface (`/config.html`, `/api/config`): CodeMirror 6 with highlighting, search, error markers by line, a read-only Defaults tab, validation while typing, save with Ctrl+S.
+- Live configuration reload: no container restart. Clocks, texts, parsers, schedules, calendar sources and refresh settings apply immediately. Only `server.port`, `admin.port` and `admin.enabled` need a restart, and the page says so.
+- Safe saving: validation with the startup rules, atomic write, previous file kept as `config.yml.bak`, refusal when the file changed on disk, request size limit and CSRF header.
+- Configuration errors now carry the key and the line number of the offending YAML.
+- The dashboards reload themselves when the configuration changes (`refresh.config_check_seconds`, default 15).
+
+### Changed
+- The editor is built from `flighter/editor/` during the Docker build (new multi-stage `editor` stage with pinned dev dependencies) and shipped in the same image. The final image no longer contains build tools.
+- The Dockerfile copies the application folders explicitly.
+- The configuration object and the schedule list are updated in place on reload instead of being frozen at startup.
+
+## [1.2.0]
+
+### Added
+- Schedules: a `schedules` list in YAML, each with its own calendar sources, parser and display texts. The dashboard shows one section per schedule, each with its own report countdown.
+- Admin interface on its own port (`admin.port`, default 8081, `admin.enabled`), separate from the clock display (`server.port`).
+- Admin home page, schedule selector on `/table.html` and `/raw.html`, `schedule` field in the flight table.
+- Compose variables `CLOCK_BIND`, `CLOCK_PORT`, `ADMIN_BIND`, `ADMIN_PORT`.
+
+### Changed
+- Code split into `flighter/core/` (configuration, calendar sync, parser, schedules), `flighter/display/` and `flighter/admin/`. The display and the admin never import each other.
+- The top-level `parser` and `display` options are now the defaults inherited by every schedule. Existing configurations keep working: without `schedules`, one schedule named `main` reads all sources.
+- `/sources.html`, `/table.html`, `/raw.html`, `/auth/*` and the sources, raw and table APIs moved from the clock port to the admin port.
+- `/api/flights` is replaced by `/api/schedules`. `/api/flights-data` and `/api/raw` accept `?schedule=`.
+- Google OAuth redirect URI (`PUBLIC_URL`) must point to the admin interface.
+- `HOST_PORT` in `docker-compose.yml` is replaced by the four variables above. The clock port is bound to `127.0.0.1` by default.
+
 ## [1.1.0]
 
 ### Added

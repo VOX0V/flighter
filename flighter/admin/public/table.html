@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flighter — Verification table</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 30px;
+        }
+        h1 {
+            font-weight: 300;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+        th, td {
+            border: 1px solid #222;
+            padding: 8px 14px;
+            text-align: left;
+            white-space: nowrap;
+        }
+        th {
+            background: #111;
+            color: #ffaa00;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.8rem;
+        }
+        tr:nth-child(even) {
+            background: #0a0a0a;
+        }
+        td.number {
+            color: #00ff66;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        #status {
+            color: #888;
+            margin-bottom: 15px;
+        }
+        #status.error {
+            color: #ff4757;
+        }
+        .nav { margin-bottom: 15px; }
+        .nav a { color: #ffaa00; text-decoration: none; }
+        select {
+            background: #111;
+            color: #e0e0e0;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <p class="nav"><a href="/">← Admin home</a></p>
+    <h1>✈️ Verification table — Flight segments</h1>
+    <div><label for="schedule">Schedule </label><select id="schedule"><option value="">All</option></select></div>
+    <div id="status">Loading...</div>
+    <table id="table" style="display:none">
+        <thead><tr id="table-head"></tr></thead>
+        <tbody id="table-body"></tbody>
+    </table>
+
+    <script>
+        // Columns are built from the fields present in the data, so any field
+        // added to a parser's segment_pattern shows up here automatically.
+        const status = document.getElementById('status');
+        const table = document.getElementById('table');
+        const select = document.getElementById('schedule');
+
+        function load() {
+            const query = select.value ? `?schedule=${encodeURIComponent(select.value)}` : '';
+            status.className = '';
+            status.textContent = 'Loading...';
+            table.style.display = 'none';
+
+            fetch(`/api/flights-data${query}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        status.className = 'error';
+                        status.textContent = data.error;
+                        return;
+                    }
+                    if (!Array.isArray(data) || data.length === 0) {
+                        status.textContent = 'No flight segment found in the calendar.';
+                        return;
+                    }
+
+                    const columns = [];
+                    data.forEach(row => Object.keys(row).forEach(key => {
+                        if (!columns.includes(key)) columns.push(key);
+                    }));
+
+                    const head = document.getElementById('table-head');
+                    head.replaceChildren();
+                    columns.forEach(key => {
+                        const th = document.createElement('th');
+                        th.textContent = key.replace(/_/g, ' ');
+                        head.appendChild(th);
+                    });
+
+                    const body = document.getElementById('table-body');
+                    body.replaceChildren();
+                    data.forEach(row => {
+                        const tr = document.createElement('tr');
+                        columns.forEach(key => {
+                            const td = document.createElement('td');
+                            if (key === 'number') td.className = 'number';
+                            td.textContent = row[key] === null || row[key] === undefined ? '?' : row[key];
+                            tr.appendChild(td);
+                        });
+                        body.appendChild(tr);
+                    });
+
+                    status.textContent = `${data.length} flight segment(s) found.`;
+                    table.style.display = 'table';
+                })
+                .catch(() => {
+                    status.className = 'error';
+                    status.textContent = 'Unable to reach the server.';
+                });
+        }
+
+        fetch('/api/schedules')
+            .then(response => response.json())
+            .then(list => {
+                list.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.name;
+                    option.textContent = item.label ? `${item.label} (${item.name})` : item.name;
+                    select.appendChild(option);
+                });
+            })
+            .finally(load);
+
+        select.addEventListener('change', load);
+    </script>
+</body>
+</html>

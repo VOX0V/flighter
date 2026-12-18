@@ -1,7 +1,6 @@
 'use strict';
 
-const calendar = require('./calendar');
-const { parseDescription } = require('./parser');
+const schedules = require('../../core/schedules');
 
 /** Converts any value to plain JSON data, replacing repeated/circular references. */
 function toPlain(value) {
@@ -16,26 +15,28 @@ function toPlain(value) {
 }
 
 /**
- * Returns every event held in the synced cache: the normalized fields, the
- * event exactly as received from its source ("raw") and what the parser
- * extracts from it ("parsed"). Meant for tuning the parser configuration.
+ * Returns the events held in the synced cache for the given schedule (or all
+ * schedules): the normalized fields, the event exactly as received from its
+ * source ("raw") and what the schedule's parser extracts from it ("parsed").
+ * Meant for tuning the parser configuration.
  */
-async function getRawCalendar() {
-    const snapshot = calendar.getSnapshot();
+function getRawCalendar(schedule) {
+    const selected = schedule ? [schedule] : schedules.list();
 
-    const entries = snapshot.events
-        .map((event) => ({
+    const entries = selected
+        .flatMap((item) => schedules.snapshotFor(item).events.map((event) => ({
+            schedule: item.name,
             source: event.source,
             summary: event.summary,
             start: event.start.toISOString(),
             end: event.end && !Number.isNaN(event.end.getTime()) ? event.end.toISOString() : null,
             description: event.description,
             raw: toPlain(event.raw),
-            parsed: parseDescription(event.description),
-        }))
+            parsed: item.parser.parseDescription(event.description),
+        })))
         .sort((a, b) => a.start.localeCompare(b.start));
 
-    return { configured: snapshot.configured > 0, count: entries.length, entries };
+    return { count: entries.length, entries };
 }
 
 module.exports = { getRawCalendar };

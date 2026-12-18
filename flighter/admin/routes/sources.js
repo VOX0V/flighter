@@ -1,7 +1,7 @@
 'use strict';
 
 const express = require('express');
-const calendar = require('../services/calendar');
+const calendar = require('../../core/calendar');
 
 const router = express.Router();
 

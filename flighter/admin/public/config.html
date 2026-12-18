@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flighter — Configuration</title>
+    <style>
+        html, body { height: 100%; }
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px 30px;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        h1 { font-weight: 300; font-size: 1.6rem; margin: 0 0 12px; }
+        .nav { margin-bottom: 10px; }
+        .nav a { color: #ffaa00; text-decoration: none; }
+        #toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        button {
+            background: #111;
+            color: #ffaa00;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        button:disabled { opacity: 0.4; cursor: default; }
+        .tabs button { border-radius: 6px 6px 0 0; border-bottom: none; color: #888; }
+        .tabs button.active { color: #ffaa00; background: #1a1a1a; }
+        #tabs-row { display: flex; gap: 6px; }
+        #editors { flex: 1; min-height: 300px; border: 1px solid #333; background: #282c34; }
+        #editor-box, #defaults-box { height: 100%; }
+        #defaults-box { display: none; }
+        textarea.fallback {
+            width: 100%;
+            height: 100%;
+            box-sizing: border-box;
+            background: #282c34;
+            color: #abb2bf;
+            border: none;
+            padding: 10px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            resize: none;
+        }
+        .ok { color: #00ff66; }
+        .error { color: #ff4757; }
+        #banner {
+            display: none;
+            background: #2a1a00;
+            border: 1px solid #ffaa00;
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            color: #ffaa00;
+        }
+        #message { min-height: 1.3em; margin: 8px 0 0; }
+        #problems { margin: 6px 0 0; padding-left: 20px; max-height: 140px; overflow: auto; color: #ff4757; font-size: 0.9rem; }
+        #problems a { color: #ffaa00; }
+    </style>
+</head>
+<body>
+    <p class="nav"><a href="/">← Admin home</a></p>
+    <h1>⚙️ Configuration</h1>
+
+    <div id="banner"></div>
+
+    <div id="toolbar">
+        <button id="save" disabled>Save and apply</button>
+        <button id="revert" disabled>Revert</button>
+        <span id="status"></span>
+    </div>
+
+    <div id="tabs-row" class="tabs">
+        <button id="tab-config" class="active">config.yml</button>
+        <button id="tab-defaults">Defaults (read-only)</button>
+    </div>
+    <div id="editors">
+        <div id="editor-box"></div>
+        <div id="defaults-box"></div>
+    </div>
+
+    <div id="message"></div>
+    <ul id="problems"></ul>
+
+    <script src="/vendor/editor.js"></script>
+    <script src="/config.js"></script>
+</body>
+</html>

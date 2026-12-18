@@ -1,6 +1,6 @@
 'use strict';
 
-const { config } = require('./config');
+const { config } = require('../../core/config');
 
 const WEATHER_API_KEY = process.env.WEATHER_API_KEY;
 const WEATHER_CITY = process.env.WEATHER_CITY || 'Montreal';

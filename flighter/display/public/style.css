@@ -79,16 +79,23 @@ body {
     font-weight: bold;
     color: #ffffff;
 }
-/* Flights section */
-.flight-section {
+/* Schedules: one section per configured schedule, side by side */
+.schedules-grid {
     margin-top: 30px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+    flex-grow: 0.5;
+}
+
+.flight-section {
     background: #080808;
     border: 1px dashed #333;
     border-radius: 12px;
     padding: 25px;
-    flex-grow: 0.5;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 
 .flight-section h3 {
@@ -98,7 +105,8 @@ body {
     letter-spacing: 1px;
 }
 
-#flight-data {
+
+.flight-data {
     font-family: 'Courier New', Courier, monospace;
     font-size: 1.5rem;
     line-height: 1.6;

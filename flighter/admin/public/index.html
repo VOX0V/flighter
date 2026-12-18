@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flighter — Admin</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #e0e0e0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 30px;
+        }
+        h1 {
+            font-weight: 300;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+        li {
+            margin-bottom: 12px;
+        }
+        a {
+            color: #ffaa00;
+            text-decoration: none;
+            font-size: 1.1rem;
+        }
+        .detail {
+            color: #888;
+            font-size: 0.9rem;
+            margin-left: 8px;
+        }
+        #version {
+            color: #444;
+            margin-top: 30px;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>✈️ Flighter — Admin</h1>
+    <ul>
+        <li><a href="/config.html">⚙️ Configuration</a><span class="detail">YAML editor, applied without restart</span></li>
+        <li><a href="/sources.html">📅 Calendar sources</a><span class="detail">status, sync now, Google connection</span></li>
+        <li><a href="/table.html">📋 Flight table</a><span class="detail">segments extracted by each schedule's parser</span></li>
+        <li><a href="/raw.html">🔎 Raw data</a><span class="detail">events as received and parser output (needs debug.raw_endpoint)</span></li>
+    </ul>
+    <div id="version"></div>
+
+    <script>
+        fetch('/api/info')
+            .then(response => response.json())
+            .then(info => { document.getElementById('version').textContent = `Flighter v${info.version}`; })
+            .catch(() => {});
+    </script>
+</body>
+</html>

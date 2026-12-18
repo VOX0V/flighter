@@ -1,37 +1,35 @@
 'use strict';
 
-const path = require('path');
-const express = require('express');
 const { version } = require('./package.json');
 
 let config;
 let userConfigLoaded;
 try {
-    ({ config, userConfigLoaded } = require('./services/config'));
+    ({ config, userConfigLoaded } = require('./core/config'));
 } catch (error) {
     console.error(`Flighter configuration error:\n${error.message}`);
     process.exit(1);
 }
 
-const weatherRoutes = require('./routes/weather');
-const flightsRoutes = require('./routes/flights');
-const settingsRoutes = require('./routes/settings');
-const sourcesRoutes = require('./routes/sources');
-const authRoutes = require('./routes/auth');
-const calendar = require('./services/calendar');
+const calendar = require('./core/calendar');
+const displayApp = require('./display/app');
+const adminApp = require('./admin/app');
 
-const app = express();
-app.disable('x-powered-by');
+function listen(app, name, port) {
+    const server = app.listen(port, () => {
+        console.log(`Flighter v${version} ${name} listening on port ${port}`);
+    });
+    server.on('error', (error) => {
+        console.error(`Flighter ${name} could not listen on port ${port}: ${error.message}`);
+        process.exit(1);
+    });
+}
 
-app.use(express.static(path.join(__dirname, 'public')));
+console.log(`Flighter v${version} starting (user configuration ${userConfigLoaded ? 'loaded' : 'not found, using defaults'})`);
 
-app.use('/api', weatherRoutes);
-app.use('/api', flightsRoutes);
-app.use('/api', settingsRoutes);
-app.use('/api', sourcesRoutes);
-app.use('/auth', authRoutes);
+listen(displayApp, 'display', config.server.port);
+if (config.admin.enabled) {
+    listen(adminApp, 'admin', config.admin.port);
+}
 
-app.listen(config.server.port, () => {
-    console.log(`Flighter v${version} listening on port ${config.server.port} (user configuration ${userConfigLoaded ? 'loaded' : 'not found, using defaults'})`);
-    calendar.start();
-});
+calendar.start();

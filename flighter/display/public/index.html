@@ -18,10 +18,12 @@
         <!-- Clocks section (built from the configuration) -->
         <div id="clocks-grid" class="clocks-grid"></div>
 
-        <!-- Flight tracking section (dynamic title) -->
-        <div class="flight-section">
-            <h3>✈️ FLIGHT SCHEDULE</h3>
-            <pre id="flight-data">Loading your calendar...</pre>
+        <!-- Schedules (one section per configured schedule) -->
+        <div id="schedules" class="schedules-grid">
+            <div class="flight-section">
+                <h3>✈️ FLIGHT SCHEDULE</h3>
+                <pre class="flight-data">Loading your calendar...</pre>
+            </div>
         </div>
     </div>
 
@@ -29,6 +31,6 @@
 
     <script src="settings.js"></script>
     <script src="clock.js"></script>
-    <script src="flights.js"></script>
+    <script src="schedules.js"></script>
 </body>
 </html>

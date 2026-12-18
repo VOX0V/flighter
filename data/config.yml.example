@@ -15,6 +15,23 @@
 #       type: google
 #       calendar_ids: [primary]
 
+# Two schedules, each with its own sources and parser (replaces the default single schedule).
+# schedules:
+#   - name: me
+#     label: "ME"
+#     sources: [icloud]
+#   - name: partner
+#     label: "PARTNER"
+#     sources: [partner_link]
+#     parser:
+#       constants:
+#         airline: "XX"
+#       segment_pattern: '^...$'   # her own format; required groups: origin, destination, dep, arr
+
+# admin:
+#   enabled: true
+#   port: 8081
+
 # parser:
 #   constants:
 #     airline: "AC"

@@ -1,9 +1,9 @@
 'use strict';
 
 const express = require('express');
-const calendar = require('../services/calendar');
-const oauth = require('../services/calendar/google-oauth');
-const { redact } = require('../services/calendar/redact');
+const calendar = require('../../core/calendar');
+const oauth = require('../../core/calendar/google-oauth');
+const { redact } = require('../../core/calendar/redact');
 
 const router = express.Router();
 

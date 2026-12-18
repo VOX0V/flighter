@@ -12,12 +12,24 @@
 # are environment variables (see .env.example).
 
 server:
-  # integer, default 80. HTTP port the app listens on inside the container.
+  # integer, default 80. Port of the clock display (dashboard), inside the container.
+  # Expose it on your local network only.
   port: 80
   # string (IANA time zone), default America/Montreal.
   # Time zone used to decide what "today" is for the flight schedule.
   timezone: America/Montreal
 
+# Admin interface: calendar sources status, flight table, raw data, Google
+# connection. It runs in the same process as the clock display but on its own
+# port, with its own routes and pages. Put it behind your authenticating
+# reverse proxy: the app has no login of its own.
+admin:
+  # boolean, default true. Set to false to run the clock display only.
+  enabled: true
+  # integer, default 8081. Admin port inside the container. Must differ from server.port.
+  port: 8081
+
+# Default parser, inherited by every schedule (each schedule can override any part of it).
 # How calendar event descriptions are parsed.
 # Every regular expression uses JavaScript syntax. Single-quote them in YAML so
 # backslashes do not need escaping.
@@ -53,6 +65,7 @@ parser:
   # display.templates.segment. To add a field, add a named group here.
   segment_pattern: '^(?<prefix>\S+)\s+(?<number>\d{3,4})\s+(?<origin>[A-Z]{3})-(?<destination>[A-Z]{3})\s+(?<dep>\d{4})-(?<arr>\d{4})$'
 
+# Default texts and formats, inherited by every schedule.
 display:
   # string (BCP 47 tag), default en-CA. Locale of dates shown on the page.
   locale: "en-CA"
@@ -135,6 +148,36 @@ calendar:
       type: ics
       url_env: ICAL_URL
 
+# Schedules shown on the dashboard, one section each, in this order.
+# A schedule reads the events of some calendar sources and parses them with its
+# own parser, so two schedules can use different companies, codes and formats.
+#
+# list, default: one schedule named "main" reading every source.
+# Setting this list in your config.yml replaces it. Each entry:
+#   name:    unique, letters, digits, "_" and "-".
+#   label:   string, default empty. Shown before the title on the dashboard.
+#   sources: list of calendar source names, default all sources.
+#   parser:  optional. Any option of the "parser" section above; what you set
+#            replaces the default (constants are merged key by key).
+#   display: optional. "titles" and/or "templates" (same keys as in "display"
+#            above); what you set replaces the default.
+#
+# Example:
+#
+#   schedules:
+#     - name: me
+#       label: "ME"
+#       sources: [icloud]
+#     - name: partner
+#       label: "PARTNER"
+#       sources: [partner_link]
+#       parser:
+#         constants:
+#           airline: "XX"
+#         segment_pattern: '...'    # her own format
+schedules:
+  - name: main
+
 # list of {label, timezone, highlight}. At least one entry.
 # label: string. timezone: IANA zone. highlight: boolean, default false.
 clocks:
@@ -151,6 +194,9 @@ refresh:
   weather_seconds: 600
   # number (seconds), default 900. Calendar refresh period in the browser.
   flights_seconds: 900
+  # number (seconds), default 15. How often the dashboard checks whether the
+  # configuration changed; it then reloads itself.
+  config_check_seconds: 15
 
 weather:
   # string, default en. OpenWeatherMap language code for the description.
