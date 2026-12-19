@@ -31,6 +31,7 @@
 # admin:
 #   enabled: true
 #   port: 8081
+#   auth: true     # basic authentication, login and password from ADMIN_USER / ADMIN_PASSWORD
 
 # parser:
 #   constants:

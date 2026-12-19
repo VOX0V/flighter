@@ -13,7 +13,7 @@ const USER_FILE = process.env.CONFIG_FILE || path.join(ROOT, 'data', 'config.yml
 
 const SCHEMA = {
     server: ['port', 'timezone'],
-    admin: ['enabled', 'port'],
+    admin: ['enabled', 'port', 'auth'],
     parser: ['regex_flags', 'time_format', 'constants', 'strip_patterns', 'report_pattern', 'segment_pattern'],
     display: ['locale', 'next_date_format', 'table_date_format', 'block_separator', 'titles', 'templates'],
     calendar: ['refresh_minutes', 'days_back', 'days_ahead', 'sources'],
@@ -209,6 +209,7 @@ function validate(cfg) {
     // admin
     if (mapping('admin', cfg.admin, SCHEMA.admin)) {
         if (typeof cfg.admin.enabled !== 'boolean') fail('admin.enabled', 'must be true or false');
+        if (typeof cfg.admin.auth !== 'boolean') fail('admin.auth', 'must be true or false');
         if (!Number.isInteger(cfg.admin.port) || cfg.admin.port < 1 || cfg.admin.port > 65535) {
             fail('admin.port', 'must be an integer between 1 and 65535');
         } else if (cfg.admin.enabled === true && isPlainObject(cfg.server) && cfg.admin.port === cfg.server.port) {
@@ -497,6 +498,15 @@ function buildState(userText) {
     return { config: merged, schedules: validated.schedules };
 }
 
+/** Line (1-based) of a configuration key in the given user text; the nearest existing ancestor if the key is absent. */
+function lineOfKey(userText, key) {
+    const lineCounter = new YAML.LineCounter();
+    const doc = YAML.parseDocument(userText, { lineCounter });
+    const problem = { key };
+    locateProblems([problem], doc, lineCounter);
+    return problem.line;
+}
+
 function readUserText() {
     try {
         return fs.readFileSync(USER_FILE, 'utf8');
@@ -582,6 +592,8 @@ module.exports = {
     hashText,
     check,
     apply,
+    build: buildState, // validates and compiles a draft without applying it (throws ConfigError)
+    lineOfKey,
     onReload,
     restartRequired,
     ConfigError,

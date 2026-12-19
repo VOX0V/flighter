@@ -28,6 +28,11 @@ admin:
   enabled: true
   # integer, default 8081. Admin port inside the container. Must differ from server.port.
   port: 8081
+  # boolean, default true. HTTP basic authentication on the admin interface, with the
+  # login and password taken from the ADMIN_USER and ADMIN_PASSWORD environment variables.
+  # If it is true and the variables are not set, the admin refuses every request.
+  # Set to false only when another layer already protects it.
+  auth: true
 
 # Default parser, inherited by every schedule (each schedule can override any part of it).
 # How calendar event descriptions are parsed.

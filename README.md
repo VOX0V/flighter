@@ -9,6 +9,8 @@ A wall-clock dashboard (Node.js / Express) showing clocks, weather and flight sc
 - Calendar sources: `ics` link, `caldav` (iCloud, Nextcloud, Radicale...) and `google` (OAuth), synced automatically in the background.
 - Parser and display fully configurable in YAML (add fields by adding named groups to a regular expression).
 - A YAML configuration editor in the admin interface (syntax highlighting, search, error markers on the exact line). Changes are applied live, without restarting the container.
+- In the same page: a **Parser** tab (see how a pasted or cached event is parsed, line by line, with the unsaved parser) and a **Clock** tab (preview of the dashboard with the unsaved configuration).
+- Basic login on the admin interface (`ADMIN_USER` / `ADMIN_PASSWORD`).
 - Two separate interfaces on two ports: the clock display (local network only) and an admin interface (behind your authentication proxy).
 
 ## Two ports, two modules
@@ -20,7 +22,7 @@ A wall-clock dashboard (Node.js / Express) showing clocks, weather and flight sc
 | Exposure | local network only | behind Authelia / your proxy |
 | Pages | `/` | `/`, `/config.html`, `/sources.html`, `/table.html`, `/raw.html` |
 
-Both run in one process and share only `flighter/core/` (configuration, calendar sync, parser, schedules). `display/` and `admin/` never import each other, so each can be changed on its own. The clock port serves no admin page or API.
+Both run in one process and share only `flighter/core/` (configuration, calendar sync, parser, schedules, schedule view, and the dashboard look in `core/public`). `display/` and `admin/` never import each other, so each can be changed on its own. The clock port serves no admin page or API.
 
 ## Install and deploy
 
@@ -51,10 +53,22 @@ Edit it from the admin interface (`/config.html`) or by hand. Two layers, valida
 - The editor is compiled into the image during the Docker build: nothing else to pull or run. The data folder must be writable by uid 1000.
 - Edits made by hand on the file are picked up at the next start or the next save from the editor, not live.
 
+### Parser and Clock tabs
+
+Both tabs work on the text currently in the editor, **before saving**, and never change anything on the server.
+
+- **Parser**: choose a schedule, then a cached event or paste a sample. Each line is tagged `report`, `segment` or `unmatched` (unmatched lines become the layover), and you see the removed fragments, every extracted field, and the exact text the clock will show. *Go to this parser* jumps to the schedule's `parser:` block in the YAML. Cached events are listed only when `debug.raw_endpoint` is `true` (they contain your schedule); pasting always works.
+- **Clock**: the dashboard drawn by the same code and styles as the real clock, using the draft configuration and the calendar data already synced. Weather is not shown. A source added in the draft appears empty until you save and it syncs.
+
+### Admin login
+
+The admin interface asks for a login and password (HTTP basic authentication). Set `ADMIN_USER` and `ADMIN_PASSWORD` in `.env`. While `admin.auth` is `true` (the default), the admin refuses every request if they are missing. This is a basic protection for now: keep the admin behind your authenticating proxy and use HTTPS. Failed attempts are logged and delayed by one second.
+
 ### Environment variables
 
 | Variable | Required | Description |
 | --- | --- | --- |
+| `ADMIN_USER`, `ADMIN_PASSWORD` | admin login | Required while `admin.auth` is true. Secret. |
 | `ICAL_URL` | for the default `ics` source | Calendar link (`webcal://` or `https://`). Secret. |
 | `CALDAV_USERNAME`, `CALDAV_PASSWORD` | for a `caldav` source | Names are configurable per source (`username_env`, `password_env`). |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | for a `google` source | OAuth client credentials. Names configurable per source. |
@@ -133,7 +147,8 @@ Admin interface (`admin.port`):
 | Path | Description |
 | --- | --- |
 | `/` | Admin home. |
-| `/config.html`, `/api/config` | YAML configuration editor. |
+| `/config.html`, `/api/config` | YAML configuration editor, with the Parser and Clock tabs. |
+| `/api/preview`, `/api/parser-events`, `/api/parser-test` | Draft preview and parser test (POST, no side effect). |
 | `/sources.html`, `/api/sources` | Status of every calendar source, manual sync, Google connection. |
 | `/table.html`, `/api/flights-data[?schedule=name]` | Flight segments extracted from the calendar. |
 | `/raw.html`, `/api/raw[?schedule=name]` | Raw events and parser output (disabled by default). |

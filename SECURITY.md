@@ -12,7 +12,7 @@ Please do not open a public issue. Use GitHub's private vulnerability reporting
 
 ## Security model
 
-- Flighter has no login of its own. It is designed to run behind an authenticating reverse proxy (for example Authelia) and should not be exposed directly to the Internet.
+- The admin interface has a basic login (HTTP basic authentication, `ADMIN_USER` and `ADMIN_PASSWORD`, compared in constant time, failures delayed by one second). It is a minimal protection, not a replacement for an authenticating reverse proxy (for example Authelia) and HTTPS: use all of them, and do not expose Flighter directly to the Internet. The clock display has no login and is meant for the local network only.
 - The clock display and the admin interface listen on different ports and share no route or page. The clock port serves read-only dashboard data and should be exposed on the local network only. Only the admin port is meant to be published, behind the authenticating proxy.
 - Secrets (calendar links, CalDAV passwords, OAuth client secret, API keys) are read from environment variables only. They are never written to the YAML configuration, the logs or the API responses. Error messages are stripped of URLs.
 - Google access is read-only (`calendar.readonly`). Refresh tokens are stored in `tokens.json` inside the data folder, written with owner-only permissions (`0600`). Treat the data folder as sensitive and exclude it from public backups.

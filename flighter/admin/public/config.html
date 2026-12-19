@@ -35,7 +35,29 @@
         #tabs-row { display: flex; gap: 6px; }
         #editors { flex: 1; min-height: 300px; border: 1px solid #333; background: #282c34; }
         #editor-box, #defaults-box { height: 100%; }
-        #defaults-box { display: none; }
+        #defaults-box, #parser-box, #clock-box { display: none; }
+        #parser-box { height: 100%; overflow: auto; padding: 12px 16px; background: #0a0a0a; }
+        #clock-box { height: 100%; background: #000; }
+        #clock-box iframe { width: 100%; height: calc(100% - 28px); border: none; }
+        #clock-note { height: 28px; line-height: 28px; padding: 0 12px; font-size: 0.85rem; color: #888; }
+        .pt-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 10px; }
+        .pt-controls label { color: #888; font-size: 0.9rem; }
+        .pt-controls textarea { width: 100%; min-height: 90px; background: #111; color: #e0e0e0; border: 1px solid #333; border-radius: 6px; padding: 8px; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem; }
+        select, .pt-controls select { background: #111; color: #e0e0e0; border: 1px solid #333; border-radius: 6px; padding: 6px 10px; }
+        .pt-section { margin-top: 14px; }
+        .pt-section h3 { font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; color: #888; margin: 0 0 6px; }
+        .pt-line { display: flex; gap: 10px; font-family: 'Courier New', Courier, monospace; font-size: 0.9rem; padding: 2px 0; }
+        .pt-tag { min-width: 90px; text-align: center; border-radius: 4px; font-size: 0.75rem; padding: 1px 6px; align-self: flex-start; }
+        .pt-tag.report { background: #003a5c; color: #00d2ff; }
+        .pt-tag.segment { background: #00331a; color: #00ff66; }
+        .pt-tag.unmatched { background: #3a2a00; color: #ffaa00; }
+        .pt-tag.empty { color: #555; }
+        .pt-line code { white-space: pre-wrap; word-break: break-word; }
+        .pt-table { border-collapse: collapse; font-size: 0.85rem; }
+        .pt-table th, .pt-table td { border: 1px solid #222; padding: 4px 10px; text-align: left; }
+        .pt-table th { color: #ffaa00; background: #111; }
+        .pt-block { font-family: 'Courier New', Courier, monospace; color: #00ff66; white-space: pre-wrap; margin: 0; }
+        .pt-removed { color: #888; font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; }
         textarea.fallback {
             width: 100%;
             height: 100%;
@@ -78,11 +100,33 @@
 
     <div id="tabs-row" class="tabs">
         <button id="tab-config" class="active">config.yml</button>
+        <button id="tab-parser">Parser</button>
+        <button id="tab-clock">Clock</button>
         <button id="tab-defaults">Defaults (read-only)</button>
     </div>
     <div id="editors">
         <div id="editor-box"></div>
         <div id="defaults-box"></div>
+        <div id="parser-box">
+            <div class="pt-controls">
+                <label for="pt-schedule">Schedule</label>
+                <select id="pt-schedule"></select>
+                <label for="pt-mode">Input</label>
+                <select id="pt-mode">
+                    <option value="event">Cached event</option>
+                    <option value="text">Pasted text</option>
+                </select>
+                <select id="pt-event"></select>
+                <button id="pt-go">Go to this parser in the YAML</button>
+            </div>
+            <div class="pt-controls"><textarea id="pt-text" placeholder="Paste the description of a calendar event here (remove personal details)." style="display:none"></textarea></div>
+            <div id="pt-status"></div>
+            <div id="pt-result"></div>
+        </div>
+        <div id="clock-box">
+            <div id="clock-note">Preview of the clock with the text in the editor (not saved yet). Weather is not shown; sources added in the draft are synced after saving.</div>
+            <iframe id="preview-frame" src="/preview.html" title="Clock preview"></iframe>
+        </div>
     </div>
 
     <div id="message"></div>
@@ -90,5 +134,6 @@
 
     <script src="/vendor/editor.js"></script>
     <script src="/config.js"></script>
+    <script src="/workbench.js"></script>
 </body>
 </html>

@@ -17,9 +17,16 @@
         problems: document.getElementById('problems'),
         editorBox: document.getElementById('editor-box'),
         defaultsBox: document.getElementById('defaults-box'),
-        tabConfig: document.getElementById('tab-config'),
-        tabDefaults: document.getElementById('tab-defaults'),
+        parserBox: document.getElementById('parser-box'),
+        clockBox: document.getElementById('clock-box'),
     };
+    const tabs = {
+        config: { button: document.getElementById('tab-config'), panel: els.editorBox },
+        parser: { button: document.getElementById('tab-parser'), panel: els.parserBox },
+        clock: { button: document.getElementById('tab-clock'), panel: els.clockBox },
+        defaults: { button: document.getElementById('tab-defaults'), panel: els.defaultsBox },
+    };
+    const changeListeners = [];
 
     let editor = null;
     let defaultsEditor = null;
@@ -128,6 +135,7 @@
     }
 
     function onChange(text) {
+        changeListeners.forEach((listener) => listener(text));
         dirty = text !== savedText;
         els.save.disabled = !dirty;
         els.revert.disabled = !dirty;
@@ -168,15 +176,15 @@
     }
 
     function showTab(name) {
-        const showDefaults = name === 'defaults';
-        els.editorBox.style.display = showDefaults ? 'none' : 'block';
-        els.defaultsBox.style.display = showDefaults ? 'block' : 'none';
-        els.tabConfig.className = showDefaults ? '' : 'active';
-        els.tabDefaults.className = showDefaults ? 'active' : '';
+        Object.keys(tabs).forEach((key) => {
+            tabs[key].panel.style.display = key === name ? 'block' : 'none';
+            tabs[key].button.className = key === name ? 'active' : '';
+        });
 
-        if (showDefaults && !defaultsEditor) {
+        if (name === 'defaults' && !defaultsEditor) {
             defaultsEditor = createEditor(els.defaultsBox, { doc: defaultsText, readOnly: true });
         }
+        document.dispatchEvent(new CustomEvent('flighter-tab', { detail: name }));
     }
 
     function load() {
@@ -207,8 +215,19 @@
         editor.setText(savedText);
         setMessage('');
     });
-    els.tabConfig.addEventListener('click', () => showTab('config'));
-    els.tabDefaults.addEventListener('click', () => showTab('defaults'));
+    Object.keys(tabs).forEach((key) => tabs[key].button.addEventListener('click', () => showTab(key)));
+
+    // Small API used by workbench.js (Parser and Clock tabs).
+    window.configPage = {
+        request,
+        getText: () => (editor ? editor.getText() : ''),
+        onChange: (listener) => changeListeners.push(listener),
+        showTab,
+        goToLine(number) {
+            showTab('config');
+            editor.goToLine(number);
+        },
+    };
     window.addEventListener('beforeunload', (event) => {
         if (dirty) event.preventDefault();
     });

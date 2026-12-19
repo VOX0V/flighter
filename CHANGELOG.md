@@ -3,6 +3,18 @@
 All notable changes to this project are documented here. The version is
 defined once, in `flighter/package.json`.
 
+## [1.4.0]
+
+### Added
+- **Parser** tab in the configuration page: parses a pasted sample or a cached event with the unsaved parser of a schedule and shows each line (report, segment, unmatched), the removed fragments, all fields, the layover and the text the clock will show. Jump to the schedule's `parser:` block.
+- **Clock** tab: live preview of the dashboard with the unsaved configuration, drawn by the same code as the clock display.
+- Basic HTTP authentication on the admin interface (`ADMIN_USER`, `ADMIN_PASSWORD`, option `admin.auth`, default `true`).
+- Admin endpoints `POST /api/preview`, `POST /api/parser-events`, `POST /api/parser-test` (draft only, no side effect).
+
+### Changed
+- The schedule view logic moved to `core/schedule-view.js` and the dashboard page code and styles to `core/public/` (`/shared/dashboard.css` and `dashboard.js`), shared by the clock display and the admin preview. The display pages were simplified accordingly.
+- **The admin refuses every request until `ADMIN_USER` and `ADMIN_PASSWORD` are set** (or `admin.auth: false`).
+
 ## [1.3.0]
 
 ### Added

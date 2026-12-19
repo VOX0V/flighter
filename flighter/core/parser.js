@@ -45,6 +45,52 @@ function createParser(parserConfig) {
         return time.isValid ? time.hour * 60 + time.minute : null;
     }
 
+    /** Removes everything the strip patterns match. */
+    function stripText(description) {
+        let text = description || '';
+        for (const re of regex.strip) {
+            text = text.replace(re, '');
+        }
+        return text.trimEnd();
+    }
+
+    /**
+     * Explains how a description is parsed, for the parser workbench:
+     *  - removed: the fragments matched by each strip pattern
+     *  - lines:   the remaining lines, each tagged report, segment, unmatched or empty
+     *  - parsed:  the result of parseDescription
+     */
+    function analyze(description) {
+        const original = description || '';
+
+        const removed = [];
+        regex.strip.forEach((re, pattern) => {
+            for (const match of original.matchAll(re)) {
+                if (match[0].trim() !== '') removed.push({ pattern, text: match[0].trim() });
+            }
+        });
+
+        const text = stripText(original);
+        const covered = [];
+        for (const [re, status] of [[regex.report, 'report'], [regex.segment, 'segment']]) {
+            for (const match of text.matchAll(re)) {
+                covered.push({ start: match.index, end: match.index + match[0].length, status });
+            }
+        }
+
+        const lines = [];
+        let offset = 0;
+        for (const line of text.split('\n')) {
+            const start = offset;
+            const end = offset + line.length;
+            offset = end + 1;
+            const hit = covered.find((range) => range.start < end && range.end > start);
+            lines.push({ text: line, status: line.trim() === '' ? 'empty' : hit ? hit.status : 'unmatched' });
+        }
+
+        return { removed, lines, parsed: parseDescription(original) };
+    }
+
     /**
      * Parses an event description. Returns { report, segments, layover }:
      *  - report:   { time, hour, minute } or null
@@ -52,11 +98,7 @@ function createParser(parserConfig) {
      *  - layover:  the remaining text (hotel etc.) joined with ", "
      */
     function parseDescription(description) {
-        let text = description || '';
-        for (const re of regex.strip) {
-            text = text.replace(re, '');
-        }
-        text = text.trimEnd();
+        const text = stripText(description);
 
         let report = null;
         const reportMatch = text.matchAll(regex.report).next().value;
@@ -88,7 +130,7 @@ function createParser(parserConfig) {
         return { report, segments, layover };
     }
 
-    return { parseDescription, toMinutes };
+    return { parseDescription, analyze, toMinutes };
 }
 
 module.exports = { createParser, enrichSegment, durationBetween, formatDuration };

@@ -1,10 +1,8 @@
 'use strict';
 
 const { DateTime } = require('luxon');
-const { config } = require('../../core/config');
-const schedules = require('../../core/schedules');
-const { enrichSegment, durationBetween } = require('../../core/parser');
-const { render } = require('../../core/template');
+const { enrichSegment, durationBetween } = require('./parser');
+const { render } = require('./template');
 
 /**
  * Builds the display block of one pairing: report token first, then one line
@@ -43,10 +41,11 @@ function buildFlightBlock(schedule, description, flightDate) {
 }
 
 /**
- * Returns the display data of one schedule: today's flights if any,
- * otherwise those of the next flight day found.
+ * Display data of one schedule: today's flights if any, otherwise those of the
+ * next flight day found. `cfg` provides server.timezone and the display
+ * options; `snapshotFor(schedule)` returns the cached calendar snapshot.
  */
-function getScheduleView(schedule) {
+function getScheduleView(schedule, cfg, snapshotFor) {
     const { titles } = schedule.display;
     const countdown = {
         report_upcoming: schedule.display.templates.report_upcoming,
@@ -54,7 +53,7 @@ function getScheduleView(schedule) {
     };
     const view = (title, flights) => ({ name: schedule.name, label: schedule.label, title, flights, countdown });
 
-    const snapshot = schedules.snapshotFor(schedule);
+    const snapshot = snapshotFor(schedule);
 
     if (snapshot.configured === 0) {
         return view(titles.none, 'No calendar source configured for this schedule.');
@@ -63,12 +62,13 @@ function getScheduleView(schedule) {
         return view(titles.none, snapshot.syncing ? 'Calendar sync in progress...' : 'Calendar not available. Check the admin interface.');
     }
 
-    const startOfToday = DateTime.now().setZone(config.server.timezone).startOf('day');
+    const zone = cfg.server.timezone;
+    const startOfToday = DateTime.now().setZone(zone).startOf('day');
     const todayEvents = [];
     const futureEvents = [];
 
     for (const event of snapshot.events) {
-        const start = DateTime.fromJSDate(new Date(event.start)).setZone(config.server.timezone);
+        const start = DateTime.fromJSDate(new Date(event.start)).setZone(zone);
         const entry = { date: start, description: event.description || '' };
 
         if (start.hasSame(startOfToday, 'day')) {
@@ -80,7 +80,7 @@ function getScheduleView(schedule) {
 
     const toText = (list) => list
         .map((e) => buildFlightBlock(schedule, e.description, e.date))
-        .join(config.display.block_separator);
+        .join(cfg.display.block_separator);
 
     if (todayEvents.length > 0) {
         todayEvents.sort((a, b) => a.date - b.date);
@@ -93,8 +93,8 @@ function getScheduleView(schedule) {
         const nextDate = futureEvents[0].date;
         const nextDayEvents = futureEvents.filter((e) => e.date.hasSame(nextDate, 'day'));
         const dateText = nextDate
-            .setLocale(config.display.locale)
-            .toFormat(config.display.next_date_format)
+            .setLocale(cfg.display.locale)
+            .toFormat(cfg.display.next_date_format)
             .toUpperCase();
 
         return view(render(titles.next, { date: dateText }), toText(nextDayEvents));
@@ -103,9 +103,9 @@ function getScheduleView(schedule) {
     return view(titles.none, 'No scheduled flight found in your calendar.');
 }
 
-/** Display data of every schedule, in configuration order. */
-function getScheduleViews() {
-    return schedules.list().map(getScheduleView);
+/** Display data of every schedule of a registry, in configuration order. */
+function getScheduleViews(registry, cfg, snapshotFor) {
+    return registry.map((schedule) => getScheduleView(schedule, cfg, snapshotFor));
 }
 
-module.exports = { getScheduleViews };
+module.exports = { buildFlightBlock, getScheduleViews };
