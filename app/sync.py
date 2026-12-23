@@ -1,5 +1,6 @@
 import logging
 import threading
+import time
 from datetime import datetime, timedelta, timezone
 
 from . import store
@@ -7,6 +8,7 @@ from .calendars import PROVIDERS
 from .config import PILOTS, load
 
 wake = threading.Event()
+next_run = 0.0
 
 
 def sync_pilot(pilot):
@@ -31,6 +33,7 @@ def sync_pilot(pilot):
 
 
 def run_forever():
+    global next_run
     while True:
         wake.clear()
         minutes = 15
@@ -40,4 +43,5 @@ def run_forever():
                 sync_pilot(pilot)
         except Exception as error:
             logging.error("Sync loop error: %s", type(error).__name__)
+        next_run = time.time() + max(1, minutes) * 60
         wake.wait(max(1, minutes) * 60)

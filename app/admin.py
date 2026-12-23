@@ -3,14 +3,18 @@ import secrets
 
 from flask import Blueprint, Response, abort, redirect, render_template, request, url_for
 
-from . import store
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from . import refdb, store
+from .auth import FILE as AUTH
 from .config import PILOTS, load, read_text, save, save_text
 from .weather import FILE as WEATHER
 from .sync import sync_pilot, wake
 
 bp = Blueprint("admin", __name__)
 TOKEN = secrets.token_urlsafe(32)
-TABS = ("clock", *PILOTS, "parser", "preview")
+TABS = ("clock", *PILOTS, "databases", "account", "preview")
+EDITABLE = ("clock", *PILOTS)
 
 
 @bp.before_request
@@ -19,10 +23,10 @@ def csrf():
         abort(403)
 
 
-def yaml_file(tab):
-    if tab in PILOTS:
-        return f"users/{tab}/display.yml"
-    return f"appdata/interface/{tab}.yml"
+def yaml_file(tab, kind):
+    if tab not in PILOTS:
+        return "appdata/interface/clock.yml"
+    return f"users/{tab}/{'parser' if kind == 'parser' else 'display'}.yml"
 
 
 @bp.route("/")
@@ -35,11 +39,16 @@ def tab(tab):
     if tab not in TABS:
         abort(404)
     error = None
-    text = "" if tab == "preview" else read_text(yaml_file(tab))
-    if request.method == "POST" and tab != "preview":
+    texts = {}
+    if tab in EDITABLE:
+        kinds = ("display", "parser") if tab in PILOTS else ("display",)
+        texts = {kind: read_text(yaml_file(tab, kind)) for kind in kinds}
+    if request.method == "POST" and texts:
+        kind = request.form.get("kind", "display")
         text = request.form["yaml"].replace("\r\n", "\n")
+        texts[kind] = text
         try:
-            save_text(yaml_file(tab), text)
+            save_text(yaml_file(tab, kind), text)
             return redirect(url_for("admin.tab", tab=tab))
         except Exception as problem:
             error = f"Not saved: {problem}"
@@ -48,7 +57,7 @@ def tab(tab):
         calendar = load(f"users/{tab}/calendar.yml")
         status = store.read(tab)
         name = load(f"users/{tab}/pilot.yml").get("name", "")
-    return render_template("admin.html", tab=tab, tabs=TABS, text=text, error=error,
+    return render_template("admin.html", tab=tab, tabs=TABS, texts=texts, error=error, message=request.args.get("message"),
                            calendar=calendar, status=status, token=TOKEN,
                            name=name, weather=load(WEATHER))
 
@@ -107,3 +116,39 @@ def export(pilot):
     return Response(json.dumps(store.read(pilot), indent=2, ensure_ascii=False),
                     mimetype="application/json",
                     headers={"Content-Disposition": f"attachment; filename={pilot}-raw.json"})
+
+
+@bp.post("/password")
+def password():
+    settings = load(AUTH)
+    new = request.form.get("new", "")
+    if not check_password_hash(settings.get("password_hash", ""), request.form.get("current", "")):
+        message = "Current password is wrong."
+    elif len(new) < 8 or new != request.form.get("confirm"):
+        message = "New password needs 8 characters and a matching confirmation."
+    else:
+        settings["password_hash"] = generate_password_hash(new)
+        save(AUTH, settings)
+        message = "Password changed."
+    return redirect(url_for("admin.tab", tab="account", message=message))
+
+
+@bp.route("/database/<table>.xlsx")
+def database_export(table):
+    if table not in refdb.TABLES:
+        abort(404)
+    return Response(refdb.export_xlsx(table),
+                    mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f"attachment; filename={table}.xlsx"})
+
+
+@bp.post("/database/<table>")
+def database_import(table):
+    if table not in refdb.TABLES:
+        abort(404)
+    try:
+        count = refdb.import_xlsx(table, request.files["file"].stream)
+        message = f"Imported {count} rows into {table}."
+    except Exception as problem:
+        message = f"Import failed: {problem}"
+    return redirect(url_for("admin.tab", tab="databases", message=message))

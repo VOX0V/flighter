@@ -8,3 +8,4 @@ calendar.yml
 *-raw.json
 weather.yml
 !defaults/appdata/interface/weather.yml
+*.xlsx

@@ -43,6 +43,7 @@ function drawPilots() {
     section.append(make("h2", pilot.name));
     if (!pilot.ok) section.append(make("p", "Calendar not connected", "bad"));
     if (pilot.error) section.append(make("p", pilot.error, "bad"));
+    for (const status of pilot.status) section.append(make("p", `Today: ${status}`));
     if (!pilot.date) {
       section.append(make("p", "No upcoming flights"));
       return section;
@@ -51,10 +52,11 @@ function drawPilots() {
     section.append(make("p", pilot.today ? `Today, ${day}` : `Next flight day: ${day}`));
     for (const leg of pilot.legs) {
       const row = make("article");
-      for (const field of state.fields) {
+      for (const field of pilot.fields) {
         if (!leg[field]) continue;
         const label = { departure: "Dep ", arrival: "Arr ", report: "Report " }[field] || "";
-        row.append(make("span", label + leg[field], field));
+        const airport = leg[`${field}_name`];
+        row.append(make("span", label + leg[field] + (airport ? ` (${airport})` : ""), field));
       }
       if (leg.deadhead) row.append(make("span", "DH"));
       section.append(row);

@@ -2,6 +2,7 @@
 ports:
   admin: 8070
   clock: 8071
+  api: 8072
 sync:
   interval_minutes: 15
   past_days: 7

@@ -14,6 +14,13 @@ PILOTS = ("pilot1", "pilot2")
 
 def seed():
     """Copy missing default files into the data folder. Never overwrite."""
+    shared = DATA / "appdata/interface/parser.yml"  # from 0.1
+    if shared.exists():
+        for pilot in PILOTS:
+            target = DATA / f"users/{pilot}/parser.yml"
+            if not target.exists():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(shared, target)
     for source in DEFAULTS.rglob("*"):
         target = DATA / source.relative_to(DEFAULTS)
         if source.is_file() and not target.exists():

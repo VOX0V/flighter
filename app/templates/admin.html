@@ -13,6 +13,7 @@
     <a href="{{ url_for('admin.tab', tab=name) }}" {% if name == tab %}aria-current="page"{% endif %}>{{ name|replace('pilot', 'pilot ')|capitalize }}</a>
     {% endfor %}
   </nav>
+  {% if message %}<p>{{ message }}</p>{% endif %}
   {% if error %}<p class="bad">{{ error }}</p>{% endif %}
 
   {% if tab == 'preview' %}
@@ -56,10 +57,10 @@
         {% endfor %}
       </select>
     </label>
-    <label>Apple ID (iCloud) <input name="username" value="{{ calendar.username or '' }}" autocomplete="off"></label>
-    <label>App-specific password (iCloud) <input type="password" name="password" placeholder="{{ 'Saved' if calendar.password }}" autocomplete="new-password"></label>
-    <label>Calendar name (iCloud, blank for all) <input name="calendar" value="{{ calendar.calendar or '' }}"></label>
-    <label>Secret URL (Google) <input type="password" name="url" placeholder="{{ 'Saved' if calendar.url }}" autocomplete="off"></label>
+    <label data-source="icloud">Apple ID (iCloud) <input name="username" value="{{ calendar.username or '' }}" autocomplete="off"></label>
+    <label data-source="icloud">App-specific password (iCloud) <input type="password" name="password" placeholder="{{ 'Saved' if calendar.password }}" autocomplete="new-password"></label>
+    <label data-source="icloud">Calendar name (iCloud, blank for all) <input name="calendar" value="{{ calendar.calendar or '' }}"></label>
+    <label data-source="google">Secret URL (Google) <input type="password" name="url" placeholder="{{ 'Saved' if calendar.url }}" autocomplete="off"></label>
     <button>Save calendar</button>
   </form>
   <form method="post" action="{{ url_for('admin.sync', pilot=tab) }}">
@@ -69,12 +70,39 @@
   </form>
   {% endif %}
 
-  <h2>{{ 'Parser profiles' if tab == 'parser' else 'Display settings' }}</h2>
+  {% for kind, text in texts.items() %}
+  <h2>{{ 'Parser' if kind == 'parser' else 'Display settings' }}</h2>
   <form method="post">
     <input type="hidden" name="token" value="{{ token }}">
-    <textarea name="yaml" rows="16" spellcheck="false" aria-label="YAML settings">{{ text }}</textarea>
-    <button>Save settings</button>
+    <input type="hidden" name="kind" value="{{ kind }}">
+    <textarea name="yaml" rows="16" spellcheck="false" aria-label="{{ kind }} YAML">{{ text }}</textarea>
+    <button>Save {{ kind }}</button>
+  </form>
+  {% endfor %}
+
+  {% if tab == 'databases' %}
+  {% for table in ['codes', 'airports'] %}
+  <h2>{{ table|capitalize }}</h2>
+  <p><a href="{{ url_for('admin.database_export', table=table) }}">Export Excel</a></p>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.database_import', table=table) }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Excel file (replaces the whole table) <input type="file" name="file" accept=".xlsx" required></label>
+    <button>Import</button>
+  </form>
+  {% endfor %}
+  {% endif %}
+
+  {% if tab == 'account' %}
+  <h2>Change password</h2>
+  <form method="post" action="{{ url_for('admin.password') }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Current password <input type="password" name="current" autocomplete="current-password" required></label>
+    <label>New password <input type="password" name="new" autocomplete="new-password" minlength="8" required></label>
+    <label>Confirm new password <input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+    <button>Change password</button>
   </form>
   {% endif %}
+  {% endif %}
+  <script src="{{ asset('admin.js') }}"></script>
 </body>
 </html>

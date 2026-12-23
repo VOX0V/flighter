@@ -1,4 +1,4 @@
-# flighter 0.1
+# flighter 0.2
 
 World clock and flight schedule for two pilots.
 
@@ -6,7 +6,7 @@ World clock and flight schedule for two pilots.
 |------|---------|
 | 8070 | Admin (basic auth) |
 | 8071 | Clock |
-| 8072 | Reserved for the future API |
+| 8072 | API: `GET /status` (no authentication, home network only) |
 
 ## Install
 
@@ -23,7 +23,9 @@ The password is hashed into `auth.yml` on the first admin visit. You can then em
 
 - Clock tab: weather city, units and OpenWeatherMap API key (stored in clear text in `weather.yml`).
 - Pilot tabs: pilot name. Optional `profiles:` list in display settings.
-- Parser tab: `parser.yml` profiles.
+- Pilot tabs: one `parser.yml` per pilot.
+- Databases tab: duty codes and airports, Excel import and export (import replaces the table).
+- Account tab: password change.
 
 ## Data
 

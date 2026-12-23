@@ -40,6 +40,7 @@ def create_admin():
     from .clock import bp as clock_bp
 
     app = _base()
+    app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
     app.register_blueprint(admin_bp)
     app.register_blueprint(clock_bp, url_prefix="/preview")
     protect(app)

@@ -7,6 +7,7 @@ services:
     ports:
       - "8070:8070"
       - "8071:8071"
+      - "8072:8072"
     environment:
       FLIGHTER_ADMIN_PASSWORD: ${FLIGHTER_ADMIN_PASSWORD:-}
     volumes:

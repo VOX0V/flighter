@@ -1,0 +1,30 @@
+timezone: America/Toronto        # defines "today"
+hide_unmatched: true             # hides non-flight entries
+fields: [flight, origin, destination, departure, arrival, report, hotel]
+
+profiles:
+  - name: detailed_html
+    detect: '<html'
+    unescape_html: true
+    split: '(?=<p id="departureDate">)'
+    date:
+      regex: '<p id="departureDate">(?P<date>[^<:]+):?</p>'
+      format: '%B %d, %Y'
+    leg:
+      - '<p id="location">(?P<origin>[A-Z]{3})\s+(?P<flight>[A-Z0-9]+)\s+(?P<destination>[A-Z]{3})</p>'
+      - '<p id="departure">Departure: (?P<departure>\d{2}:\d{2})'
+      - '<p id="arrival">Arrival: (?P<arrival>\d{2}:\d{2})'
+    report:
+      first_day: '<p id="checkIn">Check-in: (?P<report>\d{2}:\d{2})'
+      next_day: '<p id="onDuty">On Duty: (?P<report>\d{2}:\d{2})'
+    hotel: '<p id="HotelName">(?:[A-Z]{3} @ )?(?P<hotel>[^<]+)</p>'
+
+  - name: flight_crew_view
+    detect: 'Flight Crew View'
+    date:
+      source: event_start
+    leg:
+      - '(?m)^[A-Z]{2}\d{2} +(?P<deadhead>DH +)?(?P<flight>\w+) +(?P<origin>[A-Z]{3})-(?P<destination>[A-Z]{3}) +(?P<departure>\d{4})-(?P<arrival>\d{4})'
+    report:
+      first_day: 'Report: (?P<report>\d{4})L'
+    hotel: '(?m)^(?P<hotel>.+)\r?\n\(\d{3}\)'
