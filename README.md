@@ -1,4 +1,4 @@
-# flighter
+# flighter 0.1
 
 World clock and flight schedule for two pilots.
 
@@ -18,6 +18,12 @@ docker compose pull && docker compose up -d
 ```
 
 The password is hashed into `auth.yml` on the first admin visit. You can then empty `.env`.
+
+## Settings added in 0.1
+
+- Clock tab: weather city, units and OpenWeatherMap API key (stored in clear text in `weather.yml`).
+- Pilot tabs: pilot name. Optional `profiles:` list in display settings.
+- Parser tab: `parser.yml` profiles.
 
 ## Data
 

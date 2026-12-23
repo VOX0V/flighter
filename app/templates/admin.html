@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="{{ theme_url() }}">
 </head>
 <body class="admin">
-  <h1>flighter</h1>
+  <h1>flighter <small>{{ version }}</small></h1>
   <nav>
     {% for name in tabs %}
     <a href="{{ url_for('admin.tab', tab=name) }}" {% if name == tab %}aria-current="page"{% endif %}>{{ name|replace('pilot', 'pilot ')|capitalize }}</a>
@@ -19,7 +19,29 @@
   <iframe src="{{ url_for('clock.index') }}" title="Clock preview"></iframe>
   {% else %}
 
+  {% if tab == 'clock' %}
+  <h2>Weather</h2>
+  <form method="post" action="{{ url_for('admin.weather_settings') }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>City <input name="city" value="{{ weather.city or 'Montreal,CA' }}"></label>
+    <label>Units
+      <select name="units">
+        <option value="metric">Celsius</option>
+        <option value="imperial" {% if weather.units == 'imperial' %}selected{% endif %}>Fahrenheit</option>
+      </select>
+    </label>
+    <label>OpenWeatherMap API key <input type="password" name="api_key" placeholder="{{ 'Saved' if weather.api_key }}" autocomplete="off"></label>
+    <button>Save weather</button>
+  </form>
+  {% endif %}
+
   {% if calendar is not none %}
+  <h2>Pilot</h2>
+  <form method="post" action="{{ url_for('admin.pilot_name', pilot=tab) }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <label>Pilot name <input name="name" value="{{ name }}"></label>
+    <button>Save name</button>
+  </form>
   <h2>Calendar</h2>
   <p class="{{ 'good' if status.ok else 'bad' }}">
     {% if status.ok %}● Connected, {{ status.events|length }} events{% else %}● Not connected: {{ status.error }}{% endif %}
@@ -47,7 +69,7 @@
   </form>
   {% endif %}
 
-  <h2>Display settings</h2>
+  <h2>{{ 'Parser profiles' if tab == 'parser' else 'Display settings' }}</h2>
   <form method="post">
     <input type="hidden" name="token" value="{{ token }}">
     <textarea name="yaml" rows="16" spellcheck="false" aria-label="YAML settings">{{ text }}</textarea>

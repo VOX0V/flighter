@@ -31,30 +31,32 @@ function drawZones() {
   }));
 }
 
+function drawWeather() {
+  const w = state.weather;
+  document.getElementById("weather").textContent = w
+    ? `${w.city} ${w.temp}${w.unit}, ${w.text}, feels like ${w.feels}${w.unit}` : "";
+}
+
 function drawPilots() {
   document.getElementById("pilots").replaceChildren(...state.pilots.map((pilot) => {
-    const { display } = pilot;
     const section = make("section");
-    section.append(make("h2", display.title));
+    section.append(make("h2", pilot.name));
     if (!pilot.ok) section.append(make("p", "Calendar not connected", "bad"));
-    const upcoming = pilot.events
-      .filter((event) => new Date(event.end || event.start) >= new Date())
-      .slice(0, display.max_events || 5);
-    if (!upcoming.length) section.append(make("p", "No upcoming events"));
-    for (const event of upcoming) {
+    if (pilot.error) section.append(make("p", pilot.error, "bad"));
+    if (!pilot.date) {
+      section.append(make("p", "No upcoming flights"));
+      return section;
+    }
+    const day = format(new Date(pilot.date), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" });
+    section.append(make("p", pilot.today ? `Today, ${day}` : `Next flight day: ${day}`));
+    for (const leg of pilot.legs) {
       const row = make("article");
-      for (const field of display.fields || []) {
-        let text = event[field];
-        if (text && (field === "start" || field === "end")) {
-          const allDay = text.length === 10;
-          text = format(new Date(text), {
-            timeZone: allDay ? "UTC" : display.timezone || "UTC",
-            day: "2-digit", month: "short",
-            ...(allDay ? {} : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
-          });
-        }
-        if (text) row.append(make("span", text, field));
+      for (const field of state.fields) {
+        if (!leg[field]) continue;
+        const label = { departure: "Dep ", arrival: "Arr ", report: "Report " }[field] || "";
+        row.append(make("span", label + leg[field], field));
       }
+      if (leg.deadhead) row.append(make("span", "DH"));
       section.append(row);
     }
     return section;
@@ -70,6 +72,7 @@ async function refresh() {
     seconds = state.clock.refresh_seconds || 30;
     drawZones();
     drawPilots();
+    drawWeather();
   } catch (error) {
     console.error(error);
   }

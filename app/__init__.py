@@ -1,7 +1,7 @@
 from flask import Flask, send_from_directory, url_for
 from werkzeug.middleware.proxy_fix import ProxyFix
 
-from .config import DATA, VERSION
+from .config import BUILD, DATA, VERSION
 
 
 def _base():
@@ -16,12 +16,12 @@ def _base():
     def assets():
         def theme_url():
             mtime = int((DATA / "appdata/interface/style.css").stat().st_mtime)
-            return url_for("theme", v=f"{VERSION}-{mtime}")
+            return url_for("theme", v=f"{BUILD}-{mtime}")
 
         def asset(name):
-            return url_for("static", filename=name, v=VERSION)
+            return url_for("static", filename=name, v=BUILD)
 
-        return {"theme_url": theme_url, "asset": asset}
+        return {"theme_url": theme_url, "asset": asset, "version": VERSION}
 
     return app
 

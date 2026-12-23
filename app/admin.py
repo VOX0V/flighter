@@ -5,11 +5,12 @@ from flask import Blueprint, Response, abort, redirect, render_template, request
 
 from . import store
 from .config import PILOTS, load, read_text, save, save_text
+from .weather import FILE as WEATHER
 from .sync import sync_pilot, wake
 
 bp = Blueprint("admin", __name__)
 TOKEN = secrets.token_urlsafe(32)
-TABS = ("clock", *PILOTS, "preview")
+TABS = ("clock", *PILOTS, "parser", "preview")
 
 
 @bp.before_request
@@ -19,7 +20,9 @@ def csrf():
 
 
 def yaml_file(tab):
-    return "appdata/interface/clock.yml" if tab == "clock" else f"users/{tab}/display.yml"
+    if tab in PILOTS:
+        return f"users/{tab}/display.yml"
+    return f"appdata/interface/{tab}.yml"
 
 
 @bp.route("/")
@@ -40,12 +43,33 @@ def tab(tab):
             return redirect(url_for("admin.tab", tab=tab))
         except Exception as problem:
             error = f"Not saved: {problem}"
-    calendar = status = None
+    calendar = status = name = None
     if tab in PILOTS:
         calendar = load(f"users/{tab}/calendar.yml")
         status = store.read(tab)
+        name = load(f"users/{tab}/pilot.yml").get("name", "")
     return render_template("admin.html", tab=tab, tabs=TABS, text=text, error=error,
-                           calendar=calendar, status=status, token=TOKEN)
+                           calendar=calendar, status=status, token=TOKEN,
+                           name=name, weather=load(WEATHER))
+
+
+@bp.post("/name/<pilot>")
+def pilot_name(pilot):
+    if pilot not in PILOTS:
+        abort(404)
+    save(f"users/{pilot}/pilot.yml", {"name": request.form.get("name", "").strip()})
+    return redirect(url_for("admin.tab", tab=pilot))
+
+
+@bp.post("/weather")
+def weather_settings():
+    settings = load(WEATHER)
+    for key in ("city", "units"):
+        settings[key] = request.form.get(key, "").strip()
+    if request.form.get("api_key", "").strip():
+        settings["api_key"] = request.form["api_key"].strip()
+    save(WEATHER, settings)
+    return redirect(url_for("admin.tab", tab="clock"))
 
 
 @bp.post("/calendar/<pilot>")

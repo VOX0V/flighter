@@ -4,9 +4,11 @@ from pathlib import Path
 
 import yaml
 
+from .version import VERSION
+
 DATA = Path(os.getenv("FLIGHTER_DATA", "/data"))
 DEFAULTS = Path(__file__).resolve().parent.parent / "defaults"
-VERSION = os.getenv("APP_VERSION", "dev")
+BUILD = f"{VERSION}-{os.getenv('APP_VERSION', 'dev')[:7]}"
 PILOTS = ("pilot1", "pilot2")
 
 
