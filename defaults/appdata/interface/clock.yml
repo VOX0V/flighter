@@ -1,0 +1,9 @@
+show_seconds: true
+refresh_seconds: 30
+zones:
+  - label: Montréal
+    timezone: America/Toronto
+  - label: UTC
+    timezone: UTC
+  - label: Paris
+    timezone: Europe/Paris

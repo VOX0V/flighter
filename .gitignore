@@ -1,7 +1,8 @@
-node_modules/
-flighter/admin/public/vendor/
 .env
-data/*
-!data/config.yml.example
-*.log
-*.zip
+__pycache__/
+*.pyc
+.venv/
+data/
+*.db
+calendar.yml
+*-raw.json

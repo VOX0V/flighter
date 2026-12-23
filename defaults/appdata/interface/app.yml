@@ -1,0 +1,8 @@
+# Ports are read at startup (restart required, and update docker-compose.yml).
+ports:
+  admin: 8070
+  clock: 8071
+sync:
+  interval_minutes: 15
+  past_days: 7
+  future_days: 30

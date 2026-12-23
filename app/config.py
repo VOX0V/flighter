@@ -1,0 +1,44 @@
+import os
+import shutil
+from pathlib import Path
+
+import yaml
+
+DATA = Path(os.getenv("FLIGHTER_DATA", "/data"))
+DEFAULTS = Path(__file__).resolve().parent.parent / "defaults"
+VERSION = os.getenv("APP_VERSION", "dev")
+PILOTS = ("pilot1", "pilot2")
+
+
+def seed():
+    """Copy missing default files into the data folder. Never overwrite."""
+    for source in DEFAULTS.rglob("*"):
+        target = DATA / source.relative_to(DEFAULTS)
+        if source.is_file() and not target.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+    (DATA / "appdata/databases").mkdir(parents=True, exist_ok=True)
+
+
+def read_text(name):
+    path = DATA / name
+    return path.read_text(encoding="utf-8") if path.exists() else ""
+
+
+def load(name):
+    return yaml.safe_load(read_text(name)) or {}
+
+
+def save_text(name, text):
+    if not isinstance(yaml.safe_load(text), dict):
+        raise ValueError("The file must contain a YAML mapping.")
+    path = DATA / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix(".tmp")
+    temp.write_text(text, encoding="utf-8")
+    temp.chmod(0o600)
+    temp.replace(path)
+
+
+def save(name, data):
+    save_text(name, yaml.safe_dump(data, sort_keys=False, allow_unicode=True))

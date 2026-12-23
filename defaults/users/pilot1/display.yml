@@ -1,0 +1,5 @@
+title: Pilot 1
+timezone: UTC
+max_events: 5
+# Available: start, end, summary, location, description
+fields: [start, end, summary, location]

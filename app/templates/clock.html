@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>flighter</title>
+  <link rel="stylesheet" href="{{ theme_url() }}">
+</head>
+<body class="clock">
+  <main data-state="{{ url_for('clock.state') }}">
+    <section id="zones"></section>
+    <div id="pilots"></div>
+  </main>
+  <script src="{{ asset('clock.js') }}"></script>
+</body>
+</html>

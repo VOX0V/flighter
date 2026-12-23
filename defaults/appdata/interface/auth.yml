@@ -1,0 +1,5 @@
+# To reset the password, set password_hash to "" and restart.
+enabled: true
+provider: basic
+username: admin
+password_hash: ""

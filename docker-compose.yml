@@ -1,17 +1,13 @@
 services:
   flighter:
-    image: ghcr.io/vox0v/flighter:${FLIGHTER_VERSION:-latest}
+    image: ghcr.io/vox0v/flighter:latest
     container_name: flighter
     restart: unless-stopped
-    env_file: .env
-    security_opt:
-      - no-new-privileges:true
+    user: "${PUID:-1000}:${PGID:-1000}"
     ports:
-      # Clock display: expose it on your local network only (set CLOCK_BIND to a LAN address).
-      - "${CLOCK_BIND:-127.0.0.1}:${CLOCK_PORT:-1664}:80"
-      # Admin interface: publish it only behind your authenticating reverse proxy.
-      - "${ADMIN_BIND:-127.0.0.1}:${ADMIN_PORT:-8081}:8081"
+      - "8070:8070"
+      - "8071:8071"
+    environment:
+      FLIGHTER_ADMIN_PASSWORD: ${FLIGHTER_ADMIN_PASSWORD:-}
     volumes:
-      # config.yml (optional overrides) and tokens.json (Google OAuth tokens).
-      # Must be writable by uid 1000, the user the container runs as.
-      - ./data:/data
+      - /home/srv/tools/flighter:/data

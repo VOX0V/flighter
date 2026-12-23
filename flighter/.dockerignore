@@ -1,6 +1,0 @@
-node_modules
-.git
-.env
-admin/public/vendor
-*.log
-*.zip
