@@ -43,6 +43,16 @@ def airports():
     return names
 
 
+def coordinates():
+    result = {}
+    for row in rows("airports"):
+        item = dict(zip(TABLES["airports"], row))
+        for key in (item["ICAO"], item["IATA"]):
+            if key:
+                result[str(key).upper()] = (item["latitude"], item["longitude"])
+    return result
+
+
 def export_xlsx(table):
     book = Workbook()
     sheet = book.active

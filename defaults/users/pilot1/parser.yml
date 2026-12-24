@@ -1,7 +1,7 @@
 timezone: America/Toronto        # defines "today"
 hide_unmatched: true             # hides non-flight entries
-fields: [flight, origin, destination, departure, arrival, report, hotel]
 
+end_after_minutes: 30            # used when the calendar gives no end
 profiles:
   - name: detailed_html
     detect: '<html'
@@ -17,6 +17,7 @@ profiles:
     report:
       first_day: '<p id="checkIn">Check-in: (?P<report>\d{2}:\d{2})'
       next_day: '<p id="onDuty">On Duty: (?P<report>\d{2}:\d{2})'
+    end: '<p id="offDuty">Off Duty: (?P<end>\d{2}:\d{2})'
     hotel: '<p id="HotelName">(?:[A-Z]{3} @ )?(?P<hotel>[^<]+)</p>'
 
   - name: flight_crew_view

@@ -1,4 +1,4 @@
-# flighter 0.2
+# flighter 0.3
 
 World clock and flight schedule for two pilots.
 
@@ -26,6 +26,13 @@ The password is hashed into `auth.yml` on the first admin visit. You can then em
 - Pilot tabs: one `parser.yml` per pilot.
 - Databases tab: duty codes and airports, Excel import and export (import replaces the table).
 - Account tab: password change.
+
+## Added in 0.3
+
+- Airport board theme (`board.css`; the old `style.css` is no longer used).
+- `clock.yml`: `screen` (width, height) and `layout` (line templates).
+- `parser.yml`: `end_after_minutes`, optional `timezones: {IATA: Area/City}`.
+- Flight and block times need airport coordinates (Databases tab).
 
 ## Data
 

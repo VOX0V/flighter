@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>flighter</title>
   <link rel="stylesheet" href="{{ theme_url() }}">
 </head>
 <body class="clock">
   <main data-state="{{ url_for('clock.state') }}">
-    <header><h1>flighter <small>{{ version }}</small></h1><p id="weather"></p></header>
+    <header><h1>flighter <small>{{ version }}</small></h1><p id="date"></p><p id="weather"></p></header>
     <section id="zones"></section>
     <div id="pilots"></div>
   </main>

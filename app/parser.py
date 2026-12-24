@@ -47,10 +47,11 @@ def _legs(event, profile):
         day = [{**{k: (v or "").strip() for k, v in m.items()}, "date": date} for m in matches]
         day[0]["report"], pending = pending, ""
         day[-1]["hotel"] = _find(profile.get("hotel"), block).get("hotel", "")
+        day[-1]["end"] = _find(profile.get("end"), block).get("end", "")
         pending = _find(report.get("next_day"), block).get("report", "")
         legs += day
     for leg in legs:
-        for key in ("departure", "arrival", "report"):
+        for key in ("departure", "arrival", "report", "end"):
             leg[key] = _clock(leg.get(key))
         if profile.get("unescape_html"):
             leg.update({k: html.unescape(v) for k, v in leg.items() if isinstance(v, str)})

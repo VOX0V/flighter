@@ -10,12 +10,12 @@ def _base():
 
     @app.route("/theme.css")
     def theme():
-        return send_from_directory(DATA / "appdata/interface", "style.css")
+        return send_from_directory(DATA / "appdata/interface", "board.css")
 
     @app.context_processor
     def assets():
         def theme_url():
-            mtime = int((DATA / "appdata/interface/style.css").stat().st_mtime)
+            mtime = int((DATA / "appdata/interface/board.css").stat().st_mtime)
             return url_for("theme", v=f"{BUILD}-{mtime}")
 
         def asset(name):

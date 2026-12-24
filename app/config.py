@@ -27,6 +27,25 @@ def seed():
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
     (DATA / "appdata/databases").mkdir(parents=True, exist_ok=True)
+    _upgrade()
+
+
+def _upgrade():
+    """Add settings introduced by newer versions, keeping the user's edits."""
+    name = "appdata/interface/clock.yml"
+    defaults = yaml.safe_load((DEFAULTS / name).read_text(encoding="utf-8"))
+    current = load(name)
+    missing = {key: value for key, value in defaults.items() if key not in current}
+    if missing:
+        with (DATA / name).open("a", encoding="utf-8") as file:
+            file.write("\n" + yaml.safe_dump(missing, sort_keys=False))
+    hotel = "    hotel: '<p id=\"HotelName\">"
+    for pilot in PILOTS:
+        path = DATA / f"users/{pilot}/parser.yml"
+        text = path.read_text(encoding="utf-8")
+        if "    end:" not in text and hotel in text:
+            line = "    end: '<p id=\"offDuty\">Off Duty: (?P<end>\\d{2}:\\d{2})'\n"
+            path.write_text(text.replace(hotel, line + hotel), encoding="utf-8")
 
 
 def read_text(name):

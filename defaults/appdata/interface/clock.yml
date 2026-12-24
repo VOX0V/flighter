@@ -7,3 +7,14 @@ zones:
     timezone: UTC
   - label: Paris
     timezone: Europe/Paris
+screen:
+  width: 1133
+  height: 744
+layout:
+  report: "Report: {report}"
+  leg: "{flight}  DEP {origin} at {departure}, ARR {destination} at {arrival}"
+  times: "FLT: {flt} min, GND: {gnd} min"
+  times_last: "FLT: {flt} min"
+  end: "END: {end}"
+  totals: "Duty: {duty}, BLOCK {block}"
+  hotel: "Hotel: {hotel}"
